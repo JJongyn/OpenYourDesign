@@ -7,17 +7,17 @@ import {
   Archive,
   ArrowLeft,
   ArrowDownToLine,
+  MoreHorizontal,
+  Pencil,
   CheckCircle2,
   Check,
   Globe2,
   Image,
   LayoutGrid,
-  List,
   Plus,
   Search,
   ShieldCheck,
   Settings2,
-  Sparkles,
   Star,
   Trash2,
   Upload,
@@ -76,7 +76,6 @@ type Asset = {
   };
   prompts?: Record<string, string>;
 };
-type Collection = { id: string; name: string };
 type KitChoice = { asset_id: string; title: string; rule: string };
 type Kit = {
   id: string;
@@ -151,25 +150,19 @@ type ProviderModel = {
   description: string;
   isDefault: boolean;
 };
+type AuthFlow = {
+  provider: string;
+  status: string;
+  verificationUrl?: string;
+  userCode?: string;
+};
 type Modal =
   | "capture"
-  | "collection"
-  | "rename-collection"
   | "edit"
   | "prompt"
   | "trash"
   | "analysis"
   | null;
-
-function analysisMark(asset: Asset, task?: AnalysisTask) {
-  if (task && !["cancelled", "rejected"].includes(task.status)) return analysisLabel(task, Boolean(asset.revision));
-  if (asset.origin && ["claude", "openai", "anthropic"].includes(asset.origin)) return "AI analyzed";
-  if (asset.origin === "codex") return asset.provider ? "AI analyzed" : "Imported";
-  if (asset.origin === "deterministic") return "Measured";
-  if (asset.origin === "manual" && asset.prompt) return "Guidance saved";
-  if (!asset.prompt && !asset.summary && asset.origin !== "fixture") return "Not analyzed";
-  return "";
-}
 
 type Tab = "Overview" | "Prompt" | "Tokens" | "Evidence" | "History";
 const rooms = [
@@ -181,6 +174,8 @@ const tabs: Tab[] = ["Overview", "Prompt", "Tokens", "Evidence", "History"];
 function Preview({ asset, large = false }: { asset: Asset; large?: boolean }) {
   const [url, setUrl] = useState<string | null>(null);
   const ref = useRef<HTMLDivElement>(null);
+  const previewRatio = asset.width && asset.height ? asset.width / asset.height : 4 / 3;
+  const previewWidth = large ? Math.min(560, 320 * previewRatio) : undefined;
   useEffect(() => {
     if (!asset.width) return;
     let active = true;
@@ -206,7 +201,10 @@ function Preview({ asset, large = false }: { asset: Asset; large?: boolean }) {
     <div
       ref={ref}
       className={`preview ${large ? "large" : ""}`}
-      style={{ background: asset.palette[0] || undefined }}
+      style={{
+        background: asset.palette[0] || undefined,
+        ...(large ? { width: `${previewWidth}px`, aspectRatio: `${asset.width || 4} / ${asset.height || 3}` } : {}),
+      }}
     >
       {url ? (
         <img
@@ -267,13 +265,14 @@ function Dialog({
 }
 
 function App() {
-  const [assets, setAssets] = useState<Asset[]>([]),
-    [collections, setCollections] = useState<Collection[]>([]);
+  const [assets, setAssets] = useState<Asset[]>([]);
+  const [renamingId, setRenamingId] = useState("");
+  const [renameValue, setRenameValue] = useState("");
+  const renameCanceled = useRef(false);
   const [scope, setScope] = useState("all"),
     [query, setQuery] = useState(""),
     [selected, select] = useState("");
-  const [sort, setSort] = useState(localStorage.getItem("oyd-sort") || "recent"),
-    [tab, setTab] = useState<Tab>("Overview"),
+  const [tab, setTab] = useState<Tab>("Overview"),
     [modal, setModal] = useState<Modal>(null);
   const [view, setView] = useState<View>("library");
   const [kits, setKits] = useState<Kit[]>([]);
@@ -289,13 +288,9 @@ function App() {
     [storage, setStorage] = useState("");
   const [ready, setReady] = useState(false),
     [drag, setDrag] = useState(false);
-  const [providers, setProviders] = useState<Provider[]>([]),
-    [exportFormat, setExportFormat] = useState("design-md");
-  const [layout, setLayout] = useState<"grid" | "list">(
-      localStorage.getItem("oyd-layout") === "list" ? "list" : "grid",
-    ),
-    [paletteOpen, setPaletteOpen] = useState(false),
-    [inspectorWidth, setInspectorWidth] = useState(0),
+  const [providers, setProviders] = useState<Provider[]>([]);
+  const [authFlow, setAuthFlow] = useState<AuthFlow | null>(null);
+  const [paletteOpen, setPaletteOpen] = useState(false),
     [planText, setPlanText] = useState(""),
     [chosen, setChosen] = useState<string[]>([]),
     [tasks, setTasks] = useState<AnalysisTask[]>([]),
@@ -305,13 +300,13 @@ function App() {
   const search = useRef<HTMLInputElement>(null);
   const listGeneration = useRef(0);
   const current = assets.find((a) => a.id === selected);
-  const [formatView, setFormatView] = useState("prompt");
   const [preview, setPreview] = useState<{asset: Asset; format: string; text: string}>();
-  const format = tab === "Tokens" ? "tokens" : tab === "Prompt" ? formatView : "prompt";
+  const format = tab === "Tokens" ? "tokens" : "prompt";
   const previewReady = preview && preview.asset === current && preview.format === format;
   const sheet = previewReady ? preview.text : "";
   const [analysisProvider, setAnalysisProvider] = useState(localStorage.getItem("oyd-analysis-provider") || "codex");
   const [analysisModel, setAnalysisModel] = useState(localStorage.getItem("oyd-analysis-model") || "");
+  const [modelProviderTab, setModelProviderTab] = useState(localStorage.getItem("oyd-analysis-provider") || "codex");
   const analysisSelection = useRef({ provider: analysisProvider, model: analysisModel });
   const [providerModels, setProviderModels] = useState<ProviderModel[]>([]);
   const [modelsLoading, setModelsLoading] = useState(true);
@@ -325,23 +320,23 @@ function App() {
   useEffect(() => {
     document.querySelector<HTMLElement>(".settings")?.scrollTo(0, 0);
   }, [view]);
-  const scopeTitle =
-    rooms.find((f) => f[0] === scope)?.[1] ||
-    (scope === "trash" ? "Trash" : "") ||
-    collections.find((c) => c.id === scope)?.name ||
-    "Library";
-  const sorted = (sort === "oldest" ? [...assets].reverse() : [...assets]).sort((a, b) =>
-      sort === "name"
-        ? a.title.localeCompare(b.title)
-        : sort === "favorite"
-          ? Number(b.favorite) - Number(a.favorite)
-          : 0
-    );
-  const currentCollection = collections.find((c) => c.id === scope);
   useEffect(() => {
-    localStorage.setItem("oyd-sort", sort);
-    localStorage.setItem("oyd-layout", layout);
-  }, [sort, layout]);
+    let unlisten: (() => void) | undefined;
+    void listen<AuthFlow>("oyd-auth", (event) => {
+      const flow = event.payload;
+      setAuthFlow((currentFlow) => ({ ...currentFlow, ...flow }));
+      if (flow.status === "complete") {
+        void invoke<Provider[]>("providers").then(setProviders).catch(() => {});
+        void invoke<ProviderModel[]>("provider_models").then(setProviderModels).catch(() => {});
+        setToast("Account connected");
+      } else if (flow.status === "failed") {
+        setError("Sign-in did not complete. Check that provider CLI is installed and try again.");
+      }
+    }).then((stop) => { unlisten = stop; });
+    return () => unlisten?.();
+  }, []);
+  const scopeTitle = rooms.find((f) => f[0] === scope)?.[1] || (scope === "trash" ? "Trash" : scope === "inbox" ? "Not analyzed" : "Library");
+  const sorted = assets;
   const refreshKits = useCallback(
     () => invoke<Kit[]>("design_kits").then(setKits),
     [],
@@ -360,8 +355,6 @@ function App() {
       setReady(true);
     }
   }, [scope, query]);
-  const refreshCollections = () =>
-    invoke<Collection[]>("collections").then(setCollections);
   const discoverModels = useCallback(async () => {
     if (modelDiscovery.current) return modelDiscovery.current;
     setModelsLoading(true);
@@ -370,6 +363,10 @@ function App() {
       try {
         const models = await invoke<ProviderModel[]>("provider_models");
         setProviderModels(models);
+        const availableProviders = [...new Set(models.map((model) => model.provider))];
+        if (!availableProviders.includes(modelProviderTab)) {
+          setModelProviderTab(availableProviders[0] || "");
+        }
         if (!models.some((item) => item.id === analysisSelection.current.model && item.provider === analysisSelection.current.provider)) {
           const preferred = models.find((item) => item.isDefault) || models[0];
           analysisSelection.current = { provider: preferred?.provider || "", model: preferred?.id || "" };
@@ -390,7 +387,7 @@ function App() {
     } finally {
       if (modelDiscovery.current === request) modelDiscovery.current = null;
     }
-  }, []);
+  }, [modelProviderTab]);
   useEffect(() => {
     if (!current) {
       setPreview(undefined);
@@ -420,7 +417,6 @@ function App() {
     };
   }, [query, refresh]);
   useEffect(() => {
-    refreshCollections().catch((e) => setError(String(e)));
     invoke<string>("library_path")
       .then(setStorage)
       .catch(() => {});
@@ -794,26 +790,6 @@ function App() {
       setToast("Reference deleted permanently");
     });
   }
-  function emptyTrash() {
-    if (!window.confirm(`Delete all ${assets.length} references in Trash permanently? This cannot be undone.`)) return;
-    void run(async () => {
-      const count = await invoke<number>("empty_trash");
-      select("");
-      await refresh();
-      setToast(`Deleted ${count} reference${count === 1 ? "" : "s"} permanently`);
-    });
-  }
-  function deleteCollection() {
-    if (!currentCollection) return;
-    if (!window.confirm(`Delete the collection “${currentCollection.name}”? Its references stay in your library.`)) return;
-    const id = currentCollection.id;
-    void run(async () => {
-      await invoke("delete_collection", { id });
-      await refreshCollections();
-      navigate("all");
-      setToast("Collection deleted. References kept.");
-    });
-  }
   function sendFeedback(kind: string) {
     if (!current) return;
     const id = current.id;
@@ -846,7 +822,6 @@ function App() {
   function demo() {
     void run(async () => {
       const count = await invoke<number>("demo");
-      await refreshCollections();
       navigate("all");
       await refresh();
       setToast(
@@ -871,7 +846,6 @@ function App() {
           title: field("title"),
           tags: field("tags"),
           note: field("note"),
-          collection: field("collection"),
           ...(field("design_type")
             ? { design_type: field("design_type") }
             : {}),
@@ -882,22 +856,6 @@ function App() {
       return;
     }
     void run(async () => {
-      if (modal === "collection") {
-        const collection = await invoke<Collection>("add_collection", {
-          name: field("name"),
-        });
-        await refreshCollections();
-        if (chosen.length) {
-          for (const id of chosen) await invoke("update", { id, changes: { collection: collection.id } });
-          setToast(`Collection created with ${chosen.length} reference${chosen.length === 1 ? "" : "s"}`);
-        } else setToast("Collection created");
-        navigate(collection.id);
-      }
-      if (modal === "rename-collection" && currentCollection) {
-        await invoke("rename_collection", { id: currentCollection.id, name: field("name") });
-        await refreshCollections();
-        setToast("Collection renamed");
-      }
       if (modal === "prompt" && current) {
         await invoke("revise", {
           id: current.id,
@@ -975,16 +933,16 @@ function App() {
             onClick={() => {
               if (["codex", "chatgpt", "claude-code", "claude-web"].includes(id)) {
                 const loginProvider = id === "codex" || id === "chatgpt" ? "codex" : "claude";
+                setAuthFlow({ provider: loginProvider, status: "starting" });
                 void run(async () => {
                   await invoke("provider_login", { provider: loginProvider });
-                  setToast(loginProvider === "codex"
-                    ? "Terminal opened. Finish ChatGPT device-code sign-in there."
-                    : "Terminal opened. Run /login to connect your Claude account.");
+                  setToast(loginProvider === "codex" ? "Preparing ChatGPT device sign-in…" : "Opening Claude sign-in…");
                 });
               } else setToast(provider?.installed ? "Copilot CLI is installed" : provider?.label || "Checking local installation");
             }}
+            disabled={authFlow?.provider === (id === "codex" || id === "chatgpt" ? "codex" : "claude") && !["complete", "failed"].includes(authFlow.status)}
           >
-            {connected ? "Reconnect account" : ["codex", "chatgpt", "claude-code", "claude-web"].includes(id) ? "Connect account" : provider?.installed ? "Installed" : "Check status"}
+            {authFlow?.provider === (id === "codex" || id === "chatgpt" ? "codex" : "claude") && !["complete", "failed"].includes(authFlow.status) ? "Signing in…" : connected ? "Reconnect account" : ["codex", "chatgpt", "claude-code", "claude-web"].includes(id) ? "Connect account" : provider?.installed ? "Installed" : "Check status"}
           </button>
         </div>
       </article>
@@ -1062,70 +1020,6 @@ function App() {
         {!modal && reportError}
         {view === "library" ? (
           <>
-            <div className="library-bar">
-              <div className="scope-chips" role="group" aria-label="Library scope">
-                {[
-                  ["all", "All"],
-                  ["inbox", "Not analyzed"],
-                  ...collections.map((c) => [c.id, c.name]),
-                  ["trash", "Trash"],
-                ].map(([id, label]) => (
-                  <button
-                    key={id}
-                    type="button"
-                    className="chip"
-                    aria-pressed={scope === id}
-                    onClick={() => navigate(id)}
-                  >
-                    {id === "trash" && <Trash2 size={12} />}
-                    {label}
-                  </button>
-                ))}
-                <button
-                  type="button"
-                  className="chip ghost"
-                  aria-label="New collection"
-                  title="New collection"
-                  onClick={() => {
-                    setError("");
-                    setModal("collection");
-                  }}
-                >
-                  <Plus size={12} />
-                </button>
-              </div>
-              <div className="view-tools">
-                {currentCollection && (
-                  <>
-                    <button type="button" className="text-action" onClick={() => setModal("rename-collection")}>
-                      Rename
-                    </button>
-                    <button type="button" className="text-action" onClick={deleteCollection}>
-                      Delete collection
-                    </button>
-                  </>
-                )}
-                {scope === "trash" && assets.length > 0 && (
-                  <button type="button" className="text-action danger" disabled={working} onClick={emptyTrash}>
-                    Empty Trash
-                  </button>
-                )}
-                <select aria-label="Sort references" value={sort} onChange={(e) => setSort(e.target.value)}>
-                  <option value="recent">Newest first</option>
-                  <option value="oldest">Oldest first</option>
-                  <option value="name">Name</option>
-                  <option value="favorite">Favorites first</option>
-                </select>
-                <div className="layout-toggle" role="group" aria-label="Layout">
-                  <button type="button" className="icon" aria-label="Grid layout" aria-pressed={layout === "grid"} onClick={() => setLayout("grid")}>
-                    <LayoutGrid size={14} />
-                  </button>
-                  <button type="button" className="icon" aria-label="List layout" aria-pressed={layout === "list"} onClick={() => setLayout("list")}>
-                    <List size={14} />
-                  </button>
-                </div>
-              </div>
-            </div>
             {chosen.length > 0 && (
               <div className="batch" role="status">
                 <span>{chosen.length} selected</span>
@@ -1140,23 +1034,6 @@ function App() {
                       onClick={() => updateMany({ favorite: true }, "Added to Favorites")}>
                       Favorite
                     </button>
-                    <select
-                      aria-label="Move selected to collection"
-                      value=""
-                      disabled={working}
-                      onChange={(e) => {
-                        if (e.target.value === "__new") setModal("collection");
-                        else if (e.target.value)
-                          updateMany({ collection: e.target.value === "__none" ? "" : e.target.value }, "Collection updated");
-                      }}
-                    >
-                      <option value="">Add to collection…</option>
-                      {collections.map((c) => (
-                        <option key={c.id} value={c.id}>{c.name}</option>
-                      ))}
-                      <option value="__none">Remove from collection</option>
-                      <option value="__new">New collection…</option>
-                    </select>
                     <button type="button" className="secondary compact" disabled={working} onClick={measureMany}>
                       Measure
                     </button>
@@ -1205,11 +1082,11 @@ function App() {
             )}
             {sorted.length ? (
               <div
-                className={`gallery ${layout}`}
+                className="gallery grid"
                 aria-label="Design gallery"
               >
                 {sorted.map((a, index) => (
-                  <article
+                    <article
                     className={a.id === selected ? "card selected" : "card"}
                     key={a.id}
                   >
@@ -1231,13 +1108,52 @@ function App() {
                       id={`card-${a.id}`}
                     >
                       <Preview asset={a} />
-                      <div className="card-info">
-                        <strong>{a.title}</strong>
-                        {analysisMark(a, taskFor(a.id)) && (
-                          <small className="card-status">{analysisMark(a, taskFor(a.id))}</small>
-                        )}
-                      </div>
                     </button>
+                    <div className="card-info">
+                      {renamingId === a.id ? (
+                        <input
+                          className="card-title-input"
+                          aria-label={`Rename ${a.title}`}
+                          autoFocus
+                          value={renameValue}
+                          maxLength={240}
+                          onClick={(event) => event.stopPropagation()}
+                          onChange={(event) => setRenameValue(event.target.value)}
+                          onBlur={() => {
+                            if (renameCanceled.current) {
+                              renameCanceled.current = false;
+                              return;
+                            }
+                            const title = renameValue.trim();
+                            if (title && title !== a.title) updateAsset(a.id, { title }, "Title updated");
+                            setRenamingId("");
+                          }}
+                          onKeyDown={(event) => {
+                            if (event.key === "Enter") {
+                              event.preventDefault();
+                              event.currentTarget.blur();
+                            } else if (event.key === "Escape") {
+                              event.preventDefault();
+                              renameCanceled.current = true;
+                              setRenamingId("");
+                            }
+                          }}
+                        />
+                      ) : (
+                        <strong
+                          title="Double-click to rename"
+                          onDoubleClick={(event) => {
+                            event.preventDefault();
+                            event.stopPropagation();
+                            renameCanceled.current = false;
+                            setRenameValue(a.title);
+                            setRenamingId(a.id);
+                          }}
+                        >
+                          {a.title}
+                        </strong>
+                      )}
+                    </div>
                     <label className="pick">
                       <input
                         type="checkbox"
@@ -1252,27 +1168,33 @@ function App() {
                         }
                       />
                     </label>
-                    {!a.deleted && (
-                      <button
-                        className={`icon favorite ${a.favorite ? "starred" : ""}`}
-                        title={a.favorite ? "Remove favorite" : "Favorite"}
-                        aria-label={`${a.favorite ? "Unfavorite" : "Favorite"} ${a.title}`}
-                        onClick={() =>
-                          updateAsset(
-                            a.id,
-                            { favorite: !a.favorite },
-                            a.favorite
-                              ? "Removed from Favorites"
-                              : "Added to Favorites",
-                          )
-                        }
-                      >
-                        <Star
-                          size={15}
-                          fill={a.favorite ? "currentColor" : "none"}
-                        />
-                      </button>
-                    )}
+                    <details className="card-menu" onClick={(event) => event.stopPropagation()}>
+                      <summary aria-label={`More actions for ${a.title}`} title="More actions" onClick={(event) => event.stopPropagation()}>
+                        <MoreHorizontal size={17} />
+                      </summary>
+                      <div className="card-menu-popover">
+                        <button type="button" onClick={(event) => {
+                          event.currentTarget.closest("details")?.removeAttribute("open");
+                          renameCanceled.current = false;
+                          setRenameValue(a.title);
+                          setRenamingId(a.id);
+                        }}>
+                          <Pencil size={14} /> Rename
+                        </button>
+                        <button type="button" onClick={() => updateAsset(a.id, { favorite: !a.favorite }, a.favorite ? "Removed from Favorites" : "Added to Favorites")}>
+                          <Star size={14} /> {a.favorite ? "Remove favorite" : "Add to favorites"}
+                        </button>
+                        {a.deleted ? (
+                          <button type="button" onClick={() => updateAsset(a.id, { deleted: false }, "Reference restored")}>
+                            Restore reference
+                          </button>
+                        ) : (
+                          <button type="button" className="danger-action" onClick={() => updateAsset(a.id, { deleted: true }, "Moved to Trash")}>
+                            <Trash2 size={14} /> Move to Trash
+                          </button>
+                        )}
+                      </div>
+                    </details>
                   </article>
                 ))}
               </div>
@@ -1344,11 +1266,26 @@ function App() {
               <p>Connect the tools you already use. Choose an analysis model when you capture.</p>
             </header>
             <div className="connection-content">
+              {authFlow && (
+                <section className="auth-flow-card" role="status">
+                  <div className="auth-flow-heading">
+                    <strong>{authFlow.provider === "codex" ? "Connect with ChatGPT" : "Connect with Claude"}</strong>
+                    <span>{authFlow.status === "code_ready" ? "Code copied" : authFlow.status === "code_copy_failed" ? "Copy the code" : authFlow.status === "browser_opened" ? "Sign-in page opened" : authFlow.status === "complete" ? "Connected" : authFlow.status === "failed" ? "Sign-in ended" : "Waiting for sign-in…"}</span>
+                  </div>
+                  {authFlow.userCode && <code className="auth-device-code">{authFlow.userCode}</code>}
+                  <p>{authFlow.userCode ? authFlow.status === "code_copy_failed" ? "Enter this one-time code on the opened page. Copy it with the button below." : "Enter this one-time code on the opened page. It has been copied to your clipboard." : authFlow.status === "complete" ? "Your account is ready to use." : "A secure sign-in page will open when the provider is ready."}</p>
+                  <div className="auth-flow-actions">
+                    {authFlow.verificationUrl && <button className="secondary compact" onClick={() => void invoke("open_auth_url", { url: authFlow.verificationUrl }).catch((reason) => setError(String(reason)))}>Open sign-in page</button>}
+                    {authFlow.userCode && <button className="secondary compact" onClick={() => void navigator.clipboard.writeText(authFlow.userCode || "").then(() => setToast("Device code copied"))}>Copy code</button>}
+                    <button className="text-action" onClick={() => setAuthFlow(null)}>Dismiss</button>
+                  </div>
+                </section>
+              )}
               <div className="connection-privacy">
                 <span><ShieldCheck size={18} /></span>
                 <div>
                   <strong>Five simple connections</strong>
-                  <p>Local coding assistants show their installation status. ChatGPT and Claude open in your browser.</p>
+                  <p>Sign in opens in your browser. ChatGPT device codes are copied automatically.</p>
                 </div>
               </div>
               <section className="connection-group">
@@ -1522,24 +1459,6 @@ function App() {
                     <span><strong>Trash</strong><small>Restore removed references</small></span>
                     <span className="settings-chevron">›</span>
                   </button>
-                  <button
-                    className="settings-tool"
-                    onClick={() => {
-                      setError("");
-                      setModal("collection");
-                    }}
-                  >
-                    <span className="settings-tool-icon"><Plus size={17} /></span>
-                    <span><strong>New collection</strong><small>Make a place for related references</small></span>
-                    <span className="settings-chevron">›</span>
-                  </button>
-                  {collections.map((collection) => (
-                    <button className="settings-tool" key={collection.id} onClick={() => navigate(collection.id)}>
-                      <span className="settings-tool-icon"><Archive size={17} /></span>
-                      <span><strong>{collection.name}</strong><small>Open collection</small></span>
-                      <span className="settings-chevron">›</span>
-                    </button>
-                  ))}
                 </div>
               </section>
 
@@ -1563,10 +1482,11 @@ function App() {
         </footer>
       </main>
       {view === "library" && current && (
+        <div className="inspector-backdrop" onClick={() => select("")}>
         <aside
           className="inspector"
-          style={inspectorWidth ? { width: inspectorWidth } : undefined}
           aria-label="Design inspector"
+          onClick={(event) => event.stopPropagation()}
         >
           <header>
             <span>Inspector</span>
@@ -1769,15 +1689,7 @@ function App() {
                 )}
                 {tab === "Prompt" && (
                   <div className="detail-body">
-                    <div className="handoff-switch" role="group" aria-label="Agent context format">
-                      {["prompt", "design-md"].map(value => (
-                        <button key={value} type="button" aria-pressed={formatView === value}
-                          onClick={() => setFormatView(value)}>
-                          {value === "prompt" ? "Chat prompt" : "DESIGN.md"}
-                        </button>
-                      ))}
-                    </div>
-                    <p>{format === "prompt" ? "Paste into your agent’s chat for one task." : "Save in your project root for reusable design guidance."}</p>
+                    <p>Copy this guidance into your agent to recreate the reference.</p>
                     <div className="quiet-actions">
                       <small role="status">{previewReady ? `${sheet.length.toLocaleString()} characters` : "Preparing…"}</small>
                       <button
@@ -1787,7 +1699,7 @@ function App() {
                         onClick={() =>
                           void run(async () => {
                             await navigator.clipboard.writeText(sheet);
-                            setToast(format === "prompt" ? "Prompt copied" : "DESIGN.md copied");
+                            setToast("Prompt copied");
                           })
                         }
                       >
@@ -1880,35 +1792,22 @@ function App() {
           </div>
           {!current.deleted && (
             <div className="inspector-actions">
-              <select
-                aria-label="Export format"
-                value={exportFormat}
-                onChange={(e) => setExportFormat(e.target.value)}
-              >
-                <option value="design-md">DESIGN.md</option>
-                <option value="tokens">Tokens JSON</option>
-                <option value="prompt">
-                  Prompt text
-                </option>
-                <option value="pack">Design Pack</option>
-              </select>
               <button
                 className="primary"
-                disabled={exportFormat === "prompt" && !current.prompt}
                 onClick={() => {
                   setError("");
                   void invoke<boolean>("export", {
                     id: current.id,
-                    format: exportFormat,
+                    format: "design-md",
                   })
                     .then((saved) => {
-                      if (saved) setToast("Reference exported");
+                      if (saved) setToast("DESIGN.md downloaded");
                     })
                     .catch((reason) => setError(String(reason)));
                 }}
               >
                 <ArrowDownToLine size={15} />
-                Export
+                Download
               </button>
               <button
                 className="icon secondary"
@@ -1924,6 +1823,7 @@ function App() {
             </div>
           )}
         </aside>
+        </div>
       )}
       {drag && (
         <div className="drop-overlay">
@@ -1942,11 +1842,7 @@ function App() {
           title={
             modal === "capture"
               ? "Add a reference"
-              : modal === "collection"
-                ? "New collection"
-                : modal === "rename-collection"
-                  ? "Rename collection"
-                  : modal === "edit"
+              : modal === "edit"
                   ? "Edit reference"
                   : modal === "trash"
                     ? "Move to Trash?"
@@ -1979,8 +1875,32 @@ function App() {
                 {modelsLoading ? (
                   <p className="model-picker-empty">Loading connected models…</p>
                 ) : providerModels.length ? (
-                  <div className="model-picker-list" role="group" aria-label="Connected models">
-                    {providerModels.map((model) => {
+                  <>
+                    <div className="model-provider-tabs" role="tablist" aria-label="Model provider">
+                      {[...new Set(providerModels.map((model) => model.provider))].map((provider) => {
+                        const model = providerModels.find((item) => item.provider === provider)!;
+                        const logo = provider === "codex" ? codexLogo
+                          : provider === "claude-code" ? claudeCodeLogo
+                            : provider === "copilot" ? copilotLogo
+                              : provider === "chatgpt" ? openaiLogo
+                                : provider === "claude-web" ? claudeLogo : openaiLogo;
+                        return (
+                          <button
+                            type="button"
+                            key={provider}
+                            role="tab"
+                            aria-selected={modelProviderTab === provider}
+                            className={`model-provider-tab ${modelProviderTab === provider ? "active" : ""}`}
+                            onClick={() => setModelProviderTab(provider)}
+                          >
+                            <img src={logo} alt="" />
+                            <span>{model.providerName}</span>
+                          </button>
+                        );
+                      })}
+                    </div>
+                    <div className="model-picker-list" role="tabpanel" aria-label={`${providerModels.find((model) => model.provider === modelProviderTab)?.providerName || "Connected"} models`}>
+                    {providerModels.filter((model) => model.provider === modelProviderTab).map((model) => {
                       const active = model.provider === analysisProvider && model.id === analysisModel;
                       return (
                         <button
@@ -2001,6 +1921,7 @@ function App() {
                       );
                     })}
                   </div>
+                  </>
                 ) : (
                   <div className="model-picker-empty">
                     <strong>No connected image models yet</strong>
@@ -2056,29 +1977,6 @@ function App() {
             </div>
           ) : (
             <form onSubmit={saveForm}>
-              {modal === "collection" && (
-                <>
-                  <label>
-                    Collection name
-                    <input name="name" autoFocus required maxLength={80} />
-                  </label>
-                  {chosen.length > 0 && (
-                    <p>{chosen.length} selected reference{chosen.length === 1 ? "" : "s"} will be added.</p>
-                  )}
-                </>
-              )}
-              {modal === "rename-collection" && currentCollection && (
-                <label>
-                  Collection name
-                  <input
-                    name="name"
-                    autoFocus
-                    required
-                    maxLength={80}
-                    defaultValue={currentCollection.name}
-                  />
-                </label>
-              )}
               {modal === "edit" && current && (
                 <>
                   <label>
@@ -2098,20 +1996,6 @@ function App() {
                       placeholder="Minimal, editorial"
                       maxLength={500}
                     />
-                  </label>
-                  <label>
-                    Collection
-                    <select
-                      name="collection"
-                      defaultValue={current.collection || ""}
-                    >
-                      <option value="">None</option>
-                      {collections.map((c) => (
-                        <option key={c.id} value={c.id}>
-                          {c.name}
-                        </option>
-                      ))}
-                    </select>
                   </label>
                   <label>
                     Design type
@@ -2222,11 +2106,7 @@ function App() {
                     ? "Saving…"
                     : modal === "trash"
                       ? "Move to Trash"
-                      : modal === "collection"
-                        ? "Create collection"
-                        : modal === "rename-collection"
-                          ? "Rename"
-                          : modal === "analysis"
+                      : modal === "analysis"
                           ? "Import result"
                           : "Save changes"}
                 </button>

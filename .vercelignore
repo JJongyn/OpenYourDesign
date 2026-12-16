@@ -1,0 +1,12 @@
+/node_modules
+/target
+/src-tauri
+/crates
+/src
+/demo
+/docs
+/scripts
+/workers
+/dist
+/web/node_modules
+/web/dist

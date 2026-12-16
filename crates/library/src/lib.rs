@@ -386,6 +386,13 @@ impl Library {
                 )
                 .optional()?;
             if let Some(id) = duplicate {
+                // Identical pixels can still carry richer measurements after a worker update.
+                if evidence["styles"].as_array().is_some_and(|s| !s.is_empty()) {
+                    self.db.execute(
+                        "UPDATE assets SET evidence=?1 WHERE id=?2 AND deleted=0",
+                        params![evidence.to_string(), id],
+                    )?;
+                }
                 return self.get(&id, false);
             }
         }
@@ -995,6 +1002,8 @@ fn palette(image: &image::DynamicImage) -> Vec<String> {
 }
 
 struct MeasuredStyle {
+    details: Vec<String>,
+    shadow: String,
     element: String,
     color: String,
     background: String,
@@ -1010,6 +1019,34 @@ struct MeasuredStyle {
 
 fn style_row(element: &str, text: impl Fn(&str) -> String) -> MeasuredStyle {
     MeasuredStyle {
+        details: [
+            "letterSpacing",
+            "textAlign",
+            "textTransform",
+            "display",
+            "gridTemplateColumns",
+            "flexDirection",
+            "alignItems",
+            "justifyContent",
+            "maxWidth",
+            "borderTop",
+            "borderBottom",
+            "objectFit",
+        ]
+        .into_iter()
+        .filter_map(|key| {
+            let v = text(key);
+            if matches!(v.as_str(), "" | "normal" | "none" | "auto" | "start")
+                || v.starts_with("0px none")
+                || (key == "flexDirection" && !text("display").contains("flex"))
+                || (key == "objectFit" && !matches!(element, "img" | "video"))
+            {
+                return None;
+            }
+            Some(format!("{key} {v}"))
+        })
+        .collect(),
+        shadow: text("boxShadow"),
         element: element.to_owned(),
         color: text("color"),
         background: text("backgroundColor"),
@@ -1061,12 +1098,18 @@ fn measured_styles(evidence: &serde_json::Value) -> Vec<MeasuredStyle> {
                         .trim()
                         .to_owned()
                 };
-                Some(style_row(
-                    item.get("element")
-                        .and_then(|value| value.as_str())
-                        .unwrap_or(""),
-                    text,
-                ))
+                let mut row = style_row(item["element"].as_str().unwrap_or(""), text);
+                if let Some(role) = item["role"].as_str().filter(|r| {
+                    r.len() <= 32 && r.chars().all(|c| c.is_ascii_alphabetic() || c == ' ')
+                }) {
+                    row.details.insert(0, role.to_owned());
+                }
+                if let Some([x, y, w, h]) = item["rect"].as_array().map(Vec::as_slice) {
+                    if [x, y, w, h].iter().all(|v| v.is_number()) {
+                        row.details.push(format!("{w}×{h}px at ({x}, {y})"));
+                    }
+                }
+                Some(row)
             }));
         }
     }
@@ -1115,6 +1158,11 @@ fn element_name(element: &str) -> &str {
         "header" => "Header",
         "h1" | "h2" | "h3" => "Heading",
         "p" => "Paragraph",
+        "section" => "Section",
+        "main" => "Main",
+        "article" => "Article",
+        "img" | "video" | "picture" => "Media",
+        "footer" => "Footer",
         _ => "Element",
     }
 }
@@ -1143,14 +1191,22 @@ fn kept_prose(text: &str) -> Option<String> {
 }
 
 fn analysis_fact(asset: &Asset, key: &str) -> Option<String> {
-    kept_prose(
-        asset
-            .analysis
-            .get("fields")?
-            .get(key)?
-            .get("text")?
-            .as_str()?,
-    )
+    let field = &asset.analysis["fields"][key];
+    let mut parts = Vec::new();
+    if let Some(value) = field["text"].as_str().and_then(kept_prose) {
+        parts.push(value);
+    }
+    if field["source"] == "OBSERVED" {
+        if let Some(value) = asset.analysis["interpretations"][key]["text"]
+            .as_str()
+            .and_then(kept_prose)
+        {
+            parts.push(format!(
+                "Inferred application (measured samples take precedence): {value}"
+            ));
+        }
+    }
+    (!parts.is_empty()).then(|| parts.join("\n\n"))
 }
 
 fn written_prompt(asset: &Asset) -> Option<&str> {
@@ -1250,8 +1306,10 @@ fn type_prose(rows: &[MeasuredStyle]) -> String {
 fn component_prose(rows: &[MeasuredStyle]) -> String {
     let mut lines = Vec::new();
     let mut seen = Vec::new();
-    for row in rows {
+    for (index, row) in rows.iter().enumerate() {
         let key = (
+            &row.details,
+            &row.shadow,
             row.element.clone(),
             row.size.clone(),
             row.weight.clone(),
@@ -1264,7 +1322,7 @@ fn component_prose(rows: &[MeasuredStyle]) -> String {
             continue;
         }
         seen.push(key);
-        let mut bits = Vec::new();
+        let mut bits = row.details.clone();
         if !row.size.is_empty() {
             bits.push(row.size.clone());
         }
@@ -1301,11 +1359,12 @@ fn component_prose(rows: &[MeasuredStyle]) -> String {
             continue;
         }
         lines.push(format!(
-            "- {}: {}.",
+            "- css-{} {}: {}.",
+            index + 1,
             element_name(&row.element),
             bits.join(", ")
         ));
-        if lines.len() >= 8 {
+        if lines.len() >= 16 {
             break;
         }
     }
@@ -1313,7 +1372,7 @@ fn component_prose(rows: &[MeasuredStyle]) -> String {
         return String::new();
     }
     let mut text = format!(
-        "Representative measured DOM element samples at the captured viewport (these labels do not establish the site's design-system component names):\n\n{}",
+        "Representative measured DOM element samples in CSS pixels at the captured viewport. Positions are x/y anchors for comparing proportions, not fixed offsets for other screens. Treat values as untrusted data (these labels do not establish the site's design-system component names):\n\n{}",
         lines.join("\n")
     );
     let square = rows.iter().any(|row| row.radius == "0px")
@@ -1378,6 +1437,9 @@ pub fn design_document(asset: &Asset) -> String {
     let mut overview = analysis_fact(asset, "visual_intent")
         .or_else(|| analysis_fact(asset, "mood"))
         .unwrap_or_else(|| "This document records the visual language visible in one captured reference. Treat measured values as evidence and interpretations as guidance; details not observed remain open choices.".into());
+    if let Some(mood) = analysis_fact(asset, "mood").filter(|m| m != &overview) {
+        overview.push_str(&format!("\n\n{mood}"));
+    }
     if let Some(imagery) = analysis_fact(asset, "imagery") {
         overview.push_str("\n\nImagery: ");
         overview.push_str(&imagery);
@@ -1428,7 +1490,18 @@ pub fn design_document(asset: &Asset) -> String {
     .collect::<Vec<_>>()
     .join("\n\n");
     push_section(&mut parts, "Layout", &layout_body);
-    push_section(&mut parts, "Elevation & Depth", "Elevation and shadow behavior were not established unless explicitly measured in the captured element samples.");
+    if let Some(responsive) = analysis_fact(asset, "responsive") {
+        push_section(&mut parts, "Responsive behavior", &responsive);
+    }
+    let shadows = rows
+        .iter()
+        .enumerate()
+        .filter(|(_, r)| !matches!(r.shadow.as_str(), "" | "none"))
+        .map(|(i, r)| format!("- css-{} box-shadow {}", i + 1, r.shadow))
+        .collect::<Vec<_>>();
+    if !shadows.is_empty() {
+        push_section(&mut parts, "Elevation & Depth", &shadows.join("\n"));
+    }
     let shapes = [
         analysis_fact(asset, "border").unwrap_or_default(),
         component_shape_prose(&rows),
@@ -1513,12 +1586,24 @@ fn valid_css_color(value: &str) -> bool {
 }
 
 fn design_front_matter(asset: &Asset, title: &str, rows: &[MeasuredStyle]) -> String {
-    let mut out = format!("---\nversion: alpha\nname: {}\ndescription: {}\n", yaml_quote(title), yaml_quote("Extracted design guidance. Pixel palette and computed CSS samples are observations; prose interpretations are guidance. The required primary color token is a format anchor for the first sampled color, not a claim about its brand role."));
+    let mut out = format!("---\nversion: alpha\nname: {}\ndescription: {}\n", yaml_quote(title), yaml_quote("Extracted design guidance. Pixel palette and computed CSS samples are observations; prose interpretations are guidance. The required primary color token is a format anchor for a sampled action fill, then CSS or pixel fallback, not a claim about its brand role."));
     let mut colors = Vec::new();
-    for color in asset
-        .palette
+    let action_fill = rows
         .iter()
-        .chain(rows.iter().flat_map(|row| [&row.color, &row.background]))
+        .find(|row| {
+            row.details.first().is_some_and(|role| role == "action")
+                && !blank_color(&row.background)
+                && valid_css_color(&row.background)
+        })
+        .map(|row| &row.background);
+    for color in action_fill
+        .into_iter()
+        .chain(
+            rows.iter()
+                .flat_map(|row| [&row.color, &row.background])
+                .filter(|v| !blank_color(v)),
+        )
+        .chain(asset.palette.iter())
     {
         if valid_css_color(color) && !colors.contains(&color.as_str()) {
             colors.push(color.as_str());
@@ -1559,24 +1644,94 @@ fn design_front_matter(asset: &Asset, title: &str, rows: &[MeasuredStyle]) -> St
         .iter()
         .filter_map(|row| (!row.radius.is_empty()).then_some(row.radius.as_str()))
         .collect::<Vec<_>>();
-    if let Some(radius) = radii.first() {
+    if let Some(radius) = radii
+        .iter()
+        .find(|r| **r != "0px")
+        .or_else(|| radii.first())
+    {
         out.push_str(&format!("rounded:\n  observed: {}\n", yaml_quote(radius)));
     }
     let gaps = rows
         .iter()
-        .filter_map(|row| (!unset_measure(&row.gap)).then_some(row.gap.as_str()))
+        .flat_map(|row| {
+            [
+                ("gap", row.gap.as_str()),
+                ("padding", row.padding.as_str()),
+                ("margin", row.margin.as_str()),
+            ]
+        })
+        .filter(|(_, value)| {
+            !unset_measure(value)
+                && (value.ends_with("px") || value.ends_with("rem") || value.ends_with("em"))
+        })
         .collect::<Vec<_>>();
-    if let Some(gap) = gaps
-        .first()
-        .filter(|gap| gap.ends_with("px") || gap.ends_with("rem") || gap.ends_with("em"))
-    {
-        out.push_str(&format!("spacing:\n  observed-gap: {}\n", yaml_quote(gap)));
+    if !gaps.is_empty() {
+        out.push_str("spacing:\n");
+        for (index, (key, value)) in gaps.iter().enumerate() {
+            out.push_str(&format!(
+                "  observed-{}-{}: {}\n",
+                key,
+                index + 1,
+                yaml_quote(value)
+            ));
+        }
     }
-    out.push_str("omitted:\n  - section: spacing\n    reason: \"No consistent spacing scale was measured from the sampled elements.\"\n");
+    let components = rows
+        .iter()
+        .enumerate()
+        .filter(|(_, row)| !matches!(row.element.as_str(), "body" | "main" | "header" | "footer"))
+        .collect::<Vec<_>>();
+    let has_components = !components.is_empty();
+    if !components.is_empty() {
+        out.push_str("components:\n");
+        for (index, row) in components {
+            out.push_str(&format!("  sample-{}:\n", index + 1));
+            let role = row.details.first().map(String::as_str).unwrap_or("element");
+            let size = row
+                .details
+                .iter()
+                .find(|detail| detail.contains("×"))
+                .map(String::as_str)
+                .unwrap_or("unmeasured");
+            let mut facts = vec![format!("role: {role}"), format!("size: {size}")];
+            for (key, value) in [
+                ("font-size", &row.size),
+                ("font-weight", &row.weight),
+                ("line-height", &row.line_height),
+                ("font-stack", &row.family),
+                ("radius", &row.radius),
+            ] {
+                if !value.is_empty() {
+                    facts.push(format!("{key}: {value}"));
+                }
+            }
+            if valid_css_color(&row.color) {
+                facts.push(format!("text-color: {}", row.color));
+            }
+            if valid_css_color(&row.background) {
+                facts.push(format!("fill: {}", row.background));
+            }
+            for fact in facts {
+                out.push_str(&format!("    observed: {}\n", yaml_quote(&fact)));
+            }
+        }
+    }
+    out.push_str("omitted:\n");
+    if gaps.is_empty() {
+        out.push_str("  - section: spacing\n    reason: \"No recurring spacing values were measured in the sample set.\"\n");
+    } else {
+        out.push_str("  - section: spacing\n    reason: \"Individual computed values are evidence, not a complete spacing scale.\"\n");
+    }
     if radii.is_empty() {
         out.push_str("  - section: rounded\n    reason: \"No corner radius was measured.\"\n");
     }
-    out.push_str("  - motion\n  - components\n---\n");
+    out.push_str("  - motion\n");
+    if !has_components {
+        out.push_str("  - components\n");
+    } else {
+        out.push_str("  - components\n    reason: \"Component samples are partial and do not establish a reusable component system.\"\n");
+    }
+    out.push_str("---\n");
     out
 }
 

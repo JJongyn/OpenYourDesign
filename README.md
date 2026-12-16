@@ -38,6 +38,18 @@ Once the window is open:
 
 You can connect an AI account later. Saving and downloading work without one.
 
+## See it in the browser
+
+The site is a short tour of the idea, with a window you can click. The library itself stays in the Mac app.
+
+```sh
+cd web
+npm install
+npm run dev
+```
+
+Open [http://127.0.0.1:4173](http://127.0.0.1:4173). The `web` folder can be deployed on Vercel.
+
 <p align="center">
   <img src="docs/screenshots/11-current-library.png" width="880" alt="OpenYourDesign with Gallery, Favorites, and Settings across the top, and six sample references in the middle">
 </p>

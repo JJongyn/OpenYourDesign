@@ -38,6 +38,18 @@ cd OpenYourDesign
 
 AI 계정은 나중에 연결해도 됩니다. 저장과 다운로드는 계정 없이 됩니다.
 
+## 브라우저에서 보기
+
+사이트는 제품 소개입니다. 가운데 창을 눌러 참고 이미지와 안내가 바뀌는 것을 볼 수 있습니다. 라이브러리 자체는 맥 앱에 있습니다.
+
+```sh
+cd web
+npm install
+npm run dev
+```
+
+[http://127.0.0.1:4173](http://127.0.0.1:4173) 을 엽니다. `web` 폴더는 Vercel에 배포할 수 있습니다.
+
 <p align="center">
   <img src="docs/screenshots/11-current-library.png" width="880" alt="위쪽에 Gallery, Favorites, Settings가 있고, 예시 참고 이미지 여섯 장이 가운데 놓인 OpenYourDesign">
 </p>

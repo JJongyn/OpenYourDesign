@@ -353,27 +353,53 @@ try {
       "gridTemplateColumns",
       "transitionDuration",
     ];
-    const styles = Array.from(document.querySelectorAll("body,header,main,h1,h2,p,a,button"))
-      .slice(0, 40)
-      .filter((node) => {
-        const rect = node.getBoundingClientRect();
-        const style = getComputedStyle(node);
-        return (
-          rect.width > 2 &&
-          rect.height > 2 &&
-          style.display !== "none" &&
-          style.visibility === "visible" &&
-          Number(style.opacity) > 0.01
-        );
-      })
-      .slice(0, 16)
+    properties.push("letterSpacing", "textAlign", "textTransform", "borderTop",
+      "borderBottom", "alignItems", "justifyContent", "flexDirection", "objectFit", "maxWidth");
+    // Reserve samples by role so repeated navigation links cannot crowd out the page.
+    const samples = new Map();
+    const groups = [
+      ["canvas", "body"], ["header", "header,[role=banner]"], ["navigation", "nav a,header a"],
+      ["content", "main,[role=main]"], ["headline", "h1,[role=heading],main h2"],
+      ["section", "main section,section"], ["subheading", "h2,h3"],
+      ["body copy", "main p,article p,p"], ["action", "main a,main button,button,[role=button],a"],
+      ["media", "main img,video,picture,img"], ["card", "article,[class*=card i]"],
+      ["field", "input,textarea,select"], ["footer", "footer"],
+    ];
+    const queues = groups.map(([role, selector]) => {
+      const seen = new Set();
+      const candidates = [];
+      for (const node of Array.from(document.querySelectorAll(selector)).slice(0, 150)) {
+        const r = node.getBoundingClientRect();
+        if (r.width <= 2 || r.height <= 2 || r.right <= 0 || r.left >= innerWidth || r.bottom <= 0) continue;
+        const c = getComputedStyle(node);
+        if (c.visibility !== "visible" || Number(c.opacity) <= .01 || node.closest('[hidden],[inert]')) continue;
+        const signature = [c.fontSize,c.fontWeight,c.color,c.backgroundColor,c.borderRadius,c.padding,c.display].join("|");
+        if (seen.has(signature)) continue;
+        seen.add(signature);
+        let score = r.top < innerHeight ? 1 : 0;
+        if (role === "action") score += Number(!node.closest("nav,header,footer")) * 2 + Number(parseFloat(c.paddingLeft) > 0) * 2;
+        if (role === "media") score += Math.min(3, r.width * r.height / 50000);
+        if (role === "headline") score += parseFloat(c.fontSize) / 16;
+        candidates.push({node, role, score});
+      }
+      return candidates.sort((a,b) => b.score - a.score);
+    });
+    for (let round = 0; round < 4 && samples.size < 16; round++) {
+      for (const queue of queues) {
+        const item = queue.find(({node}) => !samples.has(node));
+        if (item) samples.set(item.node, item.role);
+        if (samples.size === 16) break;
+      }
+    }
+    const styles = Array.from(samples.keys())
       .map((node, index) => {
         const computed = getComputedStyle(node);
         const rect = node.getBoundingClientRect();
         return {
           id: `css-${index + 1}`,
+          role: samples.get(node),
           element: node.tagName.toLowerCase(),
-          rect: [rect.x, rect.y, rect.width, rect.height],
+          rect: [rect.x, rect.y, rect.width, rect.height].map(v => Math.round(v * 10) / 10),
           computed: Object.fromEntries(
             properties.map((key) => [key, String(computed[key] || "").slice(0, 180)]),
           ),

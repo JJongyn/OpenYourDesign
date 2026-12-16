@@ -42,6 +42,8 @@ try {
             return "/testing/library";
           case "analysis_tasks":
             return [];
+          case "thumb":
+            return "data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=";
           case "providers":
             return [
               { id: "manual", live: "available", label: "Available offline", image_input: "local", structured_output: "local", isolation: "No external process and no network request." },
@@ -150,13 +152,14 @@ try {
     .waitFor();
   const emptyFooter = await page.locator("footer").boundingBox();
   assert(emptyFooter && emptyFooter.y + emptyFooter.height >= 600);
+  assert.equal(await page.locator(".top-brand").evaluate((element) => getComputedStyle(element).paddingLeft), "36px");
   await page.keyboard.press("Control+n");
   await page.getByRole("dialog").waitFor();
   await page.getByLabel("Website URL").fill("http://example.com");
   await page.getByRole("button", { name: "Analyze", exact: true }).click();
   await page.getByRole("alert").getByText("Enter an HTTPS URL").waitFor();
   await page.getByLabel("Website URL").fill("https://example.com");
-  await page.getByRole("group", { name: "Connected models" }).waitFor();
+  await page.getByRole("tablist", { name: "Model provider" }).waitFor();
   page.once("dialog", (dialog) => dialog.accept());
   await page.getByRole("button", { name: "Analyze", exact: true }).click();
   await page.getByRole("status").getByText(/Agent is browsing|Analyzing with/).waitFor();
@@ -165,26 +168,63 @@ try {
     .getByRole("heading", { name: "example.com" })
     .waitFor();
   await page.getByText("Design analysis saved").waitFor();
-  const inspector = page.getByRole("complementary", {
-    name: "Design inspector",
-  });
+  assert(Number(await page.locator(".toast").evaluate((element) => getComputedStyle(element).zIndex)) > Number(await page.locator(".inspector-backdrop").evaluate((element) => getComputedStyle(element).zIndex)));
+  assert.equal(await page.locator(".gallery").evaluate((element) => getComputedStyle(element).justifyContent), "center");
+  const inspector = page.getByRole("complementary", { name: "Design inspector" });
+  const initialInspectorBounds = await inspector.boundingBox();
+  assert(initialInspectorBounds && Math.abs(initialInspectorBounds.x + initialInspectorBounds.width / 2 - 450) < 2);
+  assert(initialInspectorBounds && initialInspectorBounds.height <= 620 * 0.88 + 1);
+  assert(initialInspectorBounds && initialInspectorBounds.height >= 620 * 0.88 - 1);
+  const previewBounds = await page.locator(".inspector .preview.large").boundingBox();
+  assert(previewBounds && previewBounds.width <= 560 && previewBounds.height <= 320);
+  assert.equal(await page.locator(".inspector .preview.large img").evaluate((element) => getComputedStyle(element).objectFit), "contain");
+  await page.getByRole("button", { name: "Prompt", exact: true }).click();
+  assert.equal(await page.locator(".handoff-switch").count(), 0);
+  assert.equal(await page.getByRole("button", { name: "Chat prompt" }).count(), 0);
+  assert.equal(await page.getByRole("button", { name: "DESIGN.md" }).count(), 0);
+  await page.getByRole("button", { name: "Overview", exact: true }).click();
+  await page.locator(".inspector-backdrop").click({ position: { x: 4, y: 4 } });
+  await inspector.waitFor({ state: "hidden" });
+  const cardTitle = page.locator(".card-info strong").first();
+  assert.equal(await cardTitle.evaluate((element) => getComputedStyle(element).textAlign), "center");
+  assert.equal(await cardTitle.evaluate((element) => getComputedStyle(element).color), "rgb(29, 29, 31)");
+  assert.equal(await page.locator(".favorite").count(), 0);
+  await cardTitle.dblclick();
+  const inlineRename = page.getByRole("textbox", { name: "Rename example.com" });
+  await inlineRename.fill("Example Landing");
+  await inlineRename.press("Enter");
+  await page.locator(".card-info strong", { hasText: "Example Landing" }).waitFor();
+  await page.locator(".card-menu summary").click({ force: true });
+  await page.getByRole("button", { name: "Rename", exact: true }).click();
+  const menuRename = page.getByRole("textbox", { name: "Rename Example Landing" });
+  await menuRename.fill("Renamed from menu");
+  await menuRename.press("Enter");
+  await page.locator(".card-info strong", { hasText: "Renamed from menu" }).waitFor();
+  await page.locator(".card-open").first().click({ force: true });
+  await inspector.waitFor();
   const bounds = await inspector.boundingBox();
   assert(bounds && bounds.x + bounds.width <= 900);
+  assert(bounds && Math.abs(bounds.x + bounds.width / 2 - 450) < 2);
+  await page.locator(".inspector-backdrop").click({ position: { x: 4, y: 4 } });
+  await inspector.waitFor({ state: "hidden" });
   await page.getByRole("button", { name: "Capture", exact: true }).click();
   await page.getByRole("dialog").waitFor();
-  await page.getByRole("group", { name: "Connected models" }).waitFor();
-  const modelPicker = page.getByRole("group", { name: "Connected models" });
+  await page.getByRole("tablist", { name: "Model provider" }).waitFor();
+  const modelPicker = page.getByRole("tabpanel", { name: "ChatGPT models" });
+  await modelPicker.waitFor();
   assert.equal(await modelPicker.getByRole("button").count(), 1);
   await modelPicker.getByRole("button", { name: /GPT-6-Luna/ }).click();
   assert.equal(await modelPicker.getByRole("button", { name: /GPT-6-Luna/ }).getAttribute("aria-pressed"), "true");
   await page.keyboard.press("Escape");
   await page.getByRole("dialog").waitFor({ state: "hidden" });
+  await page.locator(".card-open").first().click({ force: true });
+  await inspector.waitFor();
   await page.getByRole("button", { name: "Edit", exact: true }).click();
   await page.getByLabel("Notes").fill("Written in the mock browser test.");
   await page.getByRole("button", { name: "Save changes" }).click();
   await page.getByText("Written in the mock browser test.").waitFor();
-  await page.getByRole("button", { name: "Export", exact: true }).click();
-  await page.getByText("Reference exported").waitFor();
+  await page.getByRole("button", { name: "Download", exact: true }).click();
+  await page.getByText("DESIGN.md downloaded").waitFor();
   await page.keyboard.press("Control+k");
   assert(
     await page

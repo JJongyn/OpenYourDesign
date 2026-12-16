@@ -1,6 +1,8 @@
 /target/
 /dist/
 /node_modules/
+/web/node_modules/
+/web/dist/
 .env
 .env.*
 !.env.example
@@ -11,3 +13,4 @@
 /docs/logs/
 /src-tauri/binaries/
 /src-tauri/resources/
+.vercel

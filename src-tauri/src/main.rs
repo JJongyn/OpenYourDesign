@@ -1,7 +1,11 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 use base64::{engine::general_purpose::STANDARD, Engine};
 use oyd_library::{Asset, Changes, Collection, Library, Revision};
+use serde::Serialize;
+use std::io::{BufRead, BufReader};
 use std::path::PathBuf;
+use std::process::{Command, Stdio};
+use std::sync::{Arc, Mutex};
 use tauri::{AppHandle, Emitter, Manager, State};
 use tauri_plugin_dialog::DialogExt;
 
@@ -328,31 +332,256 @@ async fn provider_models() -> Reply<Vec<oyd_library::providers::ProviderModel>> 
         .await
         .map_err(|_| "Model list check was interrupted".to_owned())
 }
+#[derive(Clone, Serialize)]
+#[serde(rename_all = "camelCase")]
+struct AuthUpdate {
+    provider: String,
+    status: String,
+    verification_url: Option<String>,
+    user_code: Option<String>,
+}
+
+fn emit_auth(
+    app: &AppHandle,
+    provider: &str,
+    status: &str,
+    url: Option<String>,
+    code: Option<String>,
+) {
+    let _ = app.emit(
+        "oyd-auth",
+        AuthUpdate {
+            provider: provider.to_owned(),
+            status: status.to_owned(),
+            verification_url: url,
+            user_code: code,
+        },
+    );
+}
+
+fn open_external_url(url: &str) -> Reply<()> {
+    let parsed = url::Url::parse(url).map_err(|_| "Invalid sign-in URL".to_owned())?;
+    let host = parsed.host_str().unwrap_or_default();
+    let allowed = (host == "auth.openai.com" && parsed.path() == "/codex/device")
+        || (host == "claude.ai" && parsed.path().starts_with("/oauth/authorize"))
+        || (host == "console.anthropic.com" && parsed.path().contains("oauth"));
+    if parsed.scheme() != "https" || !allowed {
+        return Err("The sign-in provider returned an unsupported URL".into());
+    }
+    let status = Command::new("open")
+        .arg(url)
+        .status()
+        .map_err(|e| e.to_string())?;
+    if status.success() {
+        Ok(())
+    } else {
+        Err("Could not open the sign-in page".into())
+    }
+}
+
+fn copy_device_code(code: &str) -> Reply<()> {
+    let mut child = Command::new("pbcopy")
+        .stdin(Stdio::piped())
+        .spawn()
+        .map_err(|e| e.to_string())?;
+    use std::io::Write;
+    child
+        .stdin
+        .take()
+        .ok_or("Clipboard is unavailable")?
+        .write_all(code.as_bytes())
+        .map_err(|e| e.to_string())?;
+    if child.wait().map_err(|e| e.to_string())?.success() {
+        Ok(())
+    } else {
+        Err("Could not copy the device code".into())
+    }
+}
+
+fn parse_auth_line(line: &str, expect_code: &mut bool) -> (Option<String>, Option<String>) {
+    let mut plain = String::new();
+    let mut escape = false;
+    for character in line.chars() {
+        if escape {
+            if character == 'm' {
+                escape = false;
+            }
+        } else if character == '\u{1b}' {
+            escape = true;
+        } else {
+            plain.push(character);
+        }
+    }
+    let url = plain.split_whitespace().find_map(|part| {
+        let candidate = part.trim_matches(|c: char| {
+            !c.is_ascii_alphanumeric()
+                && c != ':'
+                && c != '/'
+                && c != '?'
+                && c != '&'
+                && c != '='
+                && c != '.'
+                && c != '-'
+                && c != '_'
+                && c != '%'
+        });
+        (candidate.starts_with("https://")
+            && (candidate.contains("auth.openai.com/codex/device")
+                || candidate.contains("claude.ai/oauth/authorize")
+                || candidate.contains("console.anthropic.com")))
+        .then(|| candidate.to_owned())
+    });
+    let lower = plain.to_lowercase();
+    if lower.contains("one-time code")
+        || lower.contains("device code")
+        || lower.contains("enter this code")
+    {
+        *expect_code = true;
+    }
+    let code = if *expect_code {
+        plain
+            .split_whitespace()
+            .map(|token| token.trim_matches(|c: char| !c.is_ascii_alphanumeric() && c != '-'))
+            .find(|token| {
+                token.len() >= 6
+                    && token.len() <= 20
+                    && token.contains('-')
+                    && token
+                        .chars()
+                        .all(|c| c.is_ascii_uppercase() || c.is_ascii_digit() || c == '-')
+            })
+            .map(str::to_owned)
+    } else {
+        None
+    };
+    if code.is_some() {
+        *expect_code = false;
+    }
+    (url, code)
+}
+
+fn read_auth_output<R: std::io::Read + Send + 'static>(
+    stream: R,
+    app: AppHandle,
+    provider: String,
+    details: Arc<Mutex<(bool, bool)>>,
+) -> std::thread::JoinHandle<()> {
+    std::thread::spawn(move || {
+        for line in BufReader::new(stream).lines().map_while(Result::ok) {
+            let (url, code) = {
+                let mut state = details
+                    .lock()
+                    .unwrap_or_else(|poisoned| poisoned.into_inner());
+                let mut expecting = state.0;
+                let (url, code) = parse_auth_line(&line, &mut expecting);
+                state.0 = expecting;
+                (url.filter(|_| !state.1), code)
+            };
+            if let Some(url) = url {
+                if open_external_url(&url).is_ok() {
+                    if let Ok(mut state) = details.lock() {
+                        state.1 = true;
+                    }
+                    emit_auth(&app, &provider, "browser_opened", Some(url), None);
+                }
+            }
+            if let Some(code) = code {
+                let copied = copy_device_code(&code).is_ok();
+                emit_auth(
+                    &app,
+                    &provider,
+                    if copied {
+                        "code_ready"
+                    } else {
+                        "code_copy_failed"
+                    },
+                    None,
+                    Some(code),
+                );
+            }
+        }
+    })
+}
+
+#[cfg(test)]
+mod auth_tests {
+    use super::parse_auth_line;
+
+    #[test]
+    fn parses_codex_device_link_and_one_time_code() {
+        let mut expecting_code = false;
+        let (url, code) = parse_auth_line(
+            "   https://auth.openai.com/codex/device",
+            &mut expecting_code,
+        );
+        assert_eq!(url.as_deref(), Some("https://auth.openai.com/codex/device"));
+        assert_eq!(code, None);
+
+        let (_, code) = parse_auth_line(
+            "Enter this one-time code (expires soon)",
+            &mut expecting_code,
+        );
+        assert_eq!(code, None);
+        let (_, code) = parse_auth_line("\u{1b}[94mABCD-EFGH\u{1b}[0m", &mut expecting_code);
+        assert_eq!(code.as_deref(), Some("ABCD-EFGH"));
+    }
+
+    #[test]
+    fn ignores_untrusted_urls_and_unlabeled_codes() {
+        let mut expecting_code = false;
+        assert_eq!(
+            parse_auth_line("https://evil.example/codex/device", &mut expecting_code).0,
+            None
+        );
+        assert_eq!(parse_auth_line("ABCD-EFGH", &mut expecting_code).1, None);
+    }
+}
+
 #[tauri::command]
-fn provider_login(provider: String) -> Reply<()> {
+fn provider_login(app: AppHandle, provider: String) -> Reply<()> {
     let (name, args): (&str, &[&str]) = match provider.as_str() {
         "codex" => ("codex", &["login", "--device-auth"]),
-        "claude" => ("claude", &[]),
-        _ => return Err("Choose ChatGPT/Codex or Claude Code sign-in".into()),
+        "claude" => ("claude", &["auth", "login", "--claudeai"]),
+        _ => return Err("Choose Codex or Claude Code sign-in".into()),
     };
     let executable = oyd_library::providers::find_executable(name)
         .ok_or_else(|| format!("{name} was not found on this Mac"))?;
-    let quote = |value: &str| format!("'{}'", value.replace('\'', "'\\\\''"));
-    let command = std::iter::once(quote(&executable.display().to_string()))
-        .chain(args.iter().map(|argument| quote(argument)))
-        .collect::<Vec<_>>()
-        .join(" ");
-    let escaped = command.replace('\\', "\\\\").replace('"', "\\\"");
-    let script = format!("tell application \"Terminal\" to do script \"{escaped}\"");
-    let status = std::process::Command::new("osascript")
-        .arg("-e")
-        .arg(script)
-        .status()
-        .map_err(|error| error.to_string())?;
-    if !status.success() {
-        return Err("Could not open Terminal for sign-in".into());
-    }
+    let mut child = Command::new(executable)
+        .args(args)
+        .stdin(Stdio::null())
+        .stdout(Stdio::piped())
+        .stderr(Stdio::piped())
+        .spawn()
+        .map_err(|error| format!("Could not start {name} sign-in: {error}"))?;
+    emit_auth(&app, &provider, "started", None, None);
+    let stdout = child
+        .stdout
+        .take()
+        .ok_or("Could not read sign-in response")?;
+    let stderr = child
+        .stderr
+        .take()
+        .ok_or("Could not read sign-in response")?;
+    let details = Arc::new(Mutex::new((false, false)));
+    let stdout_thread = read_auth_output(stdout, app.clone(), provider.clone(), details.clone());
+    let stderr_thread = read_auth_output(stderr, app.clone(), provider.clone(), details);
+    std::thread::spawn(move || {
+        let status = child.wait().map(|exit| exit.success()).unwrap_or(false);
+        let _ = stdout_thread.join();
+        let _ = stderr_thread.join();
+        emit_auth(
+            &app,
+            &provider,
+            if status { "complete" } else { "failed" },
+            None,
+            None,
+        );
+    });
     Ok(())
+}
+#[tauri::command]
+fn open_auth_url(url: String) -> Reply<()> {
+    open_external_url(&url)
 }
 #[tauri::command]
 fn provider_plan(provider: String, model: String) -> oyd_library::providers::AnalysisPlan {
@@ -1229,6 +1458,7 @@ fn main() {
             providers,
             provider_models,
             provider_login,
+            open_auth_url,
             provider_plan,
             store_key,
             remove_key,
