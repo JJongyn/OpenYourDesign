@@ -1,0 +1,12 @@
+{
+  "manifest_version": 3,
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAqFXqFWh19eD3sE7uWZ6kE2kE1kfkzJXxIjqvfhuiOhWmewRcdtd47aJoxJ9NSjAznyH9+ulSxo5Ve2OZerxcgYJ0q5eBVVqwXopo1dAb3qPVtAOJlaj417a4aUwSz6+/foKUJ3/jOqV0IxijH3w44czEMurwwiTxEn+P9s4jV7BzJFJXFF4B/sXuetdsxgtGVwhvblo4hfxP3T3AVftYWZQ+bxfk0rmep/vCX5tbQyRLtx/errz1sG9fRHj0utCWoTL8gQyM7w0FgxDOz5817cXoyZUtm2s7CLsbV8iHAwNSH2M+nEka/SeFXxSO2nmeRMbdIpscqq3r++czgtXPTQIDAQAB",
+  "name": "OpenYourDesign Capture",
+  "version": "0.6.0",
+  "description": "Save the visible tab to your local OpenYourDesign library when you click the button.",
+  "action": {
+    "default_title": "Save this page to OpenYourDesign",
+    "default_popup": "popup.html"
+  },
+  "permissions": ["activeTab", "scripting", "nativeMessaging"]
+}

@@ -1,0 +1,22 @@
+# Install OpenYourDesign 0.6.0
+
+The desktop app, the capture extension, and the Codex registration are separate. The app does not install the extension or edit Codex by itself.
+
+## Desktop
+
+1. Unzip `OpenYourDesign-0.6.0-macos-arm64.zip`.
+2. Open `OpenYourDesign.app`. The first launch is a local ad-hoc build, so macOS may ask you to confirm it.
+3. The app contains `oyd`, `oyd-mcp`, and `oyd-host` beside its own executable, plus the extension and schemas under `Contents/Resources/resources/`.
+4. Your library stays in `~/Library/Application Support/app.openyourdesign.library/` unless you launch with an absolute `OYD_LIBRARY`.
+
+## Browser capture
+
+The extension files are inside the app at `Contents/Resources/resources/extension/`. Follow [CAPTURE.md](CAPTURE.md). Load that folder unpacked, review the host manifest, and copy that manifest into Chrome’s Native Messaging folder only after you approve it. Point the host at the `oyd-host` inside this app. The host writes into the local library. It does not call a model.
+
+A saved tab is a screenshot plus the page address. It is not a page rendered by the app.
+
+## Codex
+
+Follow [CONNECT.md](CONNECT.md). Turn Share on for the collections an agent may read. Register the server only after the Connections screen shows the file change and you check the approval box. Other servers in the Codex file stay. Disconnect removes only the OpenYourDesign entry.
+
+Copy prompt and Export work when no agent is connected.

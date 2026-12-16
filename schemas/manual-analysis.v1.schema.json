@@ -1,0 +1,13 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "OpenYourDesign local analysis",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version","origin","summary","prompt"],
+  "properties": {
+    "schema_version": {"const":"1.0"},
+    "origin": {"enum":["manual","fixture"]},
+    "summary": {"type":"string","minLength":1,"maxLength":3000},
+    "prompt": {"type":"string","minLength":1,"maxLength":12000}
+  }
+}

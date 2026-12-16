@@ -1,0 +1,60 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "design_type", "fields", "colors"],
+  "properties": {
+    "schema_version": { "type": "string", "enum": ["2.0"] },
+    "design_type": {
+      "type": "string",
+      "enum": ["website", "photography", "illustration", "branding", "editorial", "presentation", "unknown"]
+    },
+    "fields": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["identity", "visual_intent", "mood", "typography", "spacing", "layout", "hierarchy", "components", "surface", "border", "iconography", "imagery", "motion", "responsive", "accessibility", "constraints", "domain_notes"],
+      "properties": {
+        "identity": { "$ref": "#/$defs/field" },
+        "visual_intent": { "$ref": "#/$defs/field" },
+        "mood": { "$ref": "#/$defs/field" },
+        "typography": { "$ref": "#/$defs/field" },
+        "spacing": { "$ref": "#/$defs/field" },
+        "layout": { "$ref": "#/$defs/field" },
+        "hierarchy": { "$ref": "#/$defs/field" },
+        "components": { "$ref": "#/$defs/field" },
+        "surface": { "$ref": "#/$defs/field" },
+        "border": { "$ref": "#/$defs/field" },
+        "iconography": { "$ref": "#/$defs/field" },
+        "imagery": { "$ref": "#/$defs/field" },
+        "motion": { "$ref": "#/$defs/field" },
+        "responsive": { "$ref": "#/$defs/field" },
+        "accessibility": { "$ref": "#/$defs/field" },
+        "constraints": { "$ref": "#/$defs/field" },
+        "domain_notes": { "$ref": "#/$defs/field" }
+      }
+    },
+    "colors": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["value", "role", "source"],
+        "properties": {
+          "value": { "type": "string" },
+          "role": { "type": "string" },
+          "source": { "type": "string", "enum": ["INFERRED", "UNKNOWN"] }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "field": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["source", "text"],
+      "properties": {
+        "source": { "type": "string", "enum": ["INFERRED", "UNKNOWN"] },
+        "text": { "type": "string" }
+      }
+    }
+  }
+}

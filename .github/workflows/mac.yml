@@ -1,0 +1,32 @@
+name: macOS verification
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: macos-14
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - name: Install local tooling
+        run: |
+          rustup toolchain install stable --profile minimal --component rustfmt --component clippy
+          npm ci
+          npx playwright install chromium
+      - name: Verify
+        run: |
+          cargo +stable fmt --check
+          cargo +stable clippy --locked --workspace --all-targets -- -D warnings
+          cargo +stable test --locked --workspace
+          cargo +stable build --locked -p oyd-tools
+          npm run build
+          node scripts/verify-ui.mjs
+          python3 scripts/verify-local.py
+      - name: Build app bundle
+        run: npm run tauri -- build --debug

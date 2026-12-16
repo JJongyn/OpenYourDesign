@@ -1,0 +1,17 @@
+[package]
+name = "openyourdesign"
+version = "0.6.0"
+edition = "2021"
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+base64 = "0.22"
+oyd-library = { path = "../crates/library" }
+serde = { version = "1", features = ["derive"] }
+tauri = { version = "2", features = [] }
+tauri-plugin-dialog = "2"
+anyhow = "1"
+tokio = { version = "1", features = ["sync"] }
+serde_json = "1"

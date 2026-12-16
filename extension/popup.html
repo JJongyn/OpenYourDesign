@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>OpenYourDesign</title>
+<style>
+  body { margin: 0; width: 280px; font: 13px/1.4 -apple-system, sans-serif; color: #1d1d1f; }
+  main { padding: 14px; display: grid; gap: 10px; }
+  h1 { font-size: 15px; margin: 0; }
+  p { margin: 0; color: #6e6e73; }
+  label { display: grid; gap: 4px; }
+  select, button { font: inherit; }
+  button { border: 0; border-radius: 980px; background: #0071e3; color: white; padding: 8px 14px; }
+  button:disabled { opacity: 0.4; }
+  .error { color: #8c3a2f; }
+</style>
+<main>
+  <h1>Save this tab</h1>
+  <p>Only the visible screenshot, URL, title, and optional measurements are saved. Cookies, storage, and page HTML stay in the browser.</p>
+  <label>Collection
+    <select id="collection"><option value="">Inbox</option></select>
+  </label>
+  <label><input id="measure" type="checkbox"> Include computed type, color, and spacing</label>
+  <label><input id="prepare" type="checkbox"> Prepare for analysis after saving. The app does not send it to a model.</label>
+  <button id="save" type="button">Save to OpenYourDesign</button>
+  <p id="status"></p>
+</main>
+<script src="popup.js"></script>

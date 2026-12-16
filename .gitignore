@@ -1,0 +1,13 @@
+/target/
+/dist/
+/node_modules/
+.env
+.env.*
+!.env.example
+.DS_Store
+
+/artifacts/
+/logs/
+/docs/logs/
+/src-tauri/binaries/
+/src-tauri/resources/

@@ -1,0 +1,46 @@
+{
+  "productName": "OpenYourDesign",
+  "version": "0.6.0",
+  "identifier": "app.openyourdesign.library",
+  "build": {
+    "beforeDevCommand": "npm run dev",
+    "devUrl": "http://127.0.0.1:1420",
+    "beforeBuildCommand": "sh scripts/stage-bundle.sh",
+    "frontendDist": "../dist"
+  },
+  "app": {
+    "windows": [
+      {
+        "label": "main",
+        "title": "OpenYourDesign",
+        "width": 1250,
+        "height": 790,
+        "minWidth": 900,
+        "minHeight": 600,
+        "titleBarStyle": "Overlay",
+        "hiddenTitle": true,
+        "trafficLightPosition": {
+          "x": 20,
+          "y": 19
+        }
+      }
+    ],
+    "security": {
+      "csp": "default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; connect-src ipc: http://ipc.localhost",
+      "freezePrototype": true
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": ["app"],
+    "icon": ["icons/icon.png"],
+    "externalBin": ["binaries/oyd", "binaries/oyd-mcp", "binaries/oyd-host"],
+    "resources": {
+      "resources/extension/": "resources/extension/",
+      "resources/schemas/": "resources/schemas/",
+      "../workers/web-capture/public.mjs": "resources/web-capture/public.mjs",
+      "../node_modules/playwright/": "resources/web-capture/node_modules/playwright/",
+      "../node_modules/playwright-core/": "resources/web-capture/node_modules/playwright-core/"
+    }
+  }
+}
