@@ -12,8 +12,8 @@
 </p>
 
 <p align="center">
-  A design library that stays on your Mac.<br>
-  Save a screenshot, then make a <strong>DESIGN.md</strong> for the coding agent you already use.
+  <strong>As agents improve, the design library that matters is your own.</strong><br>
+  Keep it on your Mac, and hand the agent a DESIGN.md.
 </p>
 
 ## Open it on your Mac
