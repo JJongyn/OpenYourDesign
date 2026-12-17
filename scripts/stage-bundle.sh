@@ -3,7 +3,7 @@ set -eu
 cd "$(dirname "$0")/.."
 export PATH="$HOME/.cargo/bin:$PATH"
 npm run build
-cargo build -p oyd-tools --release --bins
+cargo build -p oyd-tools --release --locked --bins
 triple="$(rustc -vV | sed -n 's/^host: //p')"
 mkdir -p src-tauri/binaries src-tauri/resources/extension src-tauri/resources/schemas
 for name in oyd oyd-mcp oyd-host; do

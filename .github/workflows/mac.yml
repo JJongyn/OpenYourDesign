@@ -21,11 +21,11 @@ jobs:
           npx playwright install chromium
       - name: Verify
         run: |
+          sh scripts/stage-bundle.sh
           cargo +stable fmt --check
           cargo +stable clippy --locked --workspace --all-targets -- -D warnings
           cargo +stable test --locked --workspace
           cargo +stable build --locked -p oyd-tools
-          npm run build
           node scripts/verify-ui.mjs
           python3 scripts/verify-local.py
       - name: Build app bundle
