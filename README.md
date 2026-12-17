@@ -59,8 +59,8 @@ Settings shows that path, and **Create backup** writes a local copy. Favorites k
 
 | | |
 | --- | --- |
-| [Install](docs/INSTALL.md) | The app, the browser extension, and Codex registration |
-| [Capture](docs/CAPTURE.md) | How a web page is captured |
+| [Install](docs/INSTALL.md) | The app, and optional Codex registration |
+| [Capture](docs/CAPTURE.md) | How an image or a page is saved |
 | [Formats](docs/FORMAT.md) | DESIGN.md, tokens, and a Design Pack |
 | [Privacy](docs/SECURITY.md) | What stays on this Mac, and what an approved analysis can send |
 

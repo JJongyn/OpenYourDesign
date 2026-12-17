@@ -59,8 +59,8 @@ Settings에서 경로를 볼 수 있고, **Create backup**은 그 복사본을 �
 
 | | |
 | --- | --- |
-| [Install](docs/INSTALL.md) | 앱, 브라우저 확장, Codex 등록 |
-| [Capture](docs/CAPTURE.md) | 웹 페이지를 가져오는 방법 |
+| [Install](docs/INSTALL.md) | 앱, 그리고 선택인 Codex 등록 |
+| [Capture](docs/CAPTURE.md) | 이미지나 페이지를 저장하는 방법 |
 | [Formats](docs/FORMAT.md) | DESIGN.md, 토큰, Design Pack |
 | [Privacy](docs/SECURITY.md) | 이 맥에 남는 것과, 분석을 허용하면 전송되는 것 |
 

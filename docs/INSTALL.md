@@ -1,6 +1,6 @@
 # Install OpenYourDesign 0.6.0
 
-The desktop app, the capture extension, and the Codex registration are separate. The app does not install the extension or edit Codex by itself.
+The desktop app is the product. Codex registration is separate and optional. The app does not edit Codex by itself.
 
 ## Desktop
 
@@ -14,13 +14,9 @@ cd OpenYourDesign
 
 `./scripts/mac.sh` opens a development window. `npm run tauri -- build` writes `OpenYourDesign.app`.
 
-The built app contains `oyd`, `oyd-mcp`, and `oyd-host` beside its own executable, plus the extension and schemas under `Contents/Resources/resources/`. Your library stays in `~/Library/Application Support/app.openyourdesign.library/` unless you launch with an absolute `OYD_LIBRARY`.
+The built app contains `oyd` and `oyd-mcp` beside its own executable, plus the page-capture worker under `Contents/Resources/resources/`. Your library stays in `~/Library/Application Support/app.openyourdesign.library/` unless you launch with an absolute `OYD_LIBRARY`.
 
-## Browser capture
-
-The extension files are inside the app at `Contents/Resources/resources/extension/`. Follow [CAPTURE.md](CAPTURE.md). Load that folder unpacked, review the host manifest, and copy that manifest into Chrome’s Native Messaging folder only after you approve it. Point the host at the `oyd-host` inside this app. The host writes into the local library. It does not call a model.
-
-A saved tab is a screenshot plus the page address. It is not a page rendered by the app.
+Capture stays inside the app. Press **Capture**, then choose an image or paste an HTTPS address. The steps are in [CAPTURE.md](CAPTURE.md). No browser extension is required.
 
 ## Codex
 

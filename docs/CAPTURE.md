@@ -1,27 +1,12 @@
-# Browser capture
+# Capture
 
-OpenYourDesign Capture is a Manifest V3 extension. It saves a tab only when you press its button. The saved record is a screenshot plus the page URL, title, viewport, time, and any measurements you opt into. It does not read cookies, storage, form values, or page HTML.
+Capture stays inside the OpenYourDesign window. No browser extension and no Native Messaging setup are required.
 
-The extension talks to `oyd-host` through Chrome Native Messaging. That host writes into the local library. It does not call an AI provider.
+Press **Capture** (or **⌘N**). Then do one of these:
 
-## Review before installation
+1. Choose an image, or drop one on the window.
+2. Paste an `https://` address and save it. The app opens that page and stores a full-page screenshot. If the page cannot be captured, it stores the address as a link.
 
-1. Build the host: `cargo build -p oyd-tools --bin oyd-host`.
-2. Load `extension/` as an unpacked extension and copy its 32 character id.
-3. Write a manifest you can read:
+Measured colors are saved with the reference. **Write design guidance** is where you describe what an agent should follow.
 
-```sh
-target/debug/oyd host-manifest \
-  --extension-id YOUR_EXTENSION_ID \
-  --host "$PWD/target/debug/oyd-host" \
-  --out /tmp/app.openyourdesign.host.json
-```
-
-4. After you approve that file, copy it to `~/Library/Application Support/Google/Chrome/NativeMessagingHosts/app.openyourdesign.host.json`.
-5. Quit and reopen Chrome, open a normal web page, and press Save to OpenYourDesign.
-
-A browser-internal page such as `chrome://` is refused. A saved page is an image reference with `capture: browser`. It is not a page rendered by the app's Chromium capture engine. New saves have no analysis revision, so they appear in Inbox.
-
-In the app, Website → Open in browser opens the address in your browser. The app does not render that page. Press the extension button on the open tab to save the screenshot. Save link stores the address only.
-
-The app does not install the extension or the host manifest by itself. `logs/0.3.0/host-manifest.sample.json` uses a placeholder extension id and a debug host path. Do not copy that sample into Chrome.
+An AI account is optional. **Save without AI** stores the reference on this Mac. Analysis runs only after you choose a connected model and approve what it sends.
