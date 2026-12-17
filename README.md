@@ -25,10 +25,10 @@
 OpenYourDesign is a local design library for Apple silicon Macs. You save references, write the guidance, and hand an agent a `DESIGN.md`. The pictures and the notes stay on your Mac. Nothing here trains a taste model.
 
 <p align="center">
-  <a href="docs/demo/start-to-agent.mp4"><img src="docs/demo/site-stage.png" width="880" alt="The website demo, with a cursor clicking through the library. Play it."></a>
+  <img src="docs/demo/start-to-agent.gif" width="880" alt="The website demo, with a cursor clicking through capture, the guidance, and the DESIGN.md handoff.">
 </p>
 
-The demo from the site, with the cursor clicking through capture, the guidance, and the DESIGN.md handoff: [play it](docs/demo/start-to-agent.mp4).
+The demo from the site, with the cursor clicking through capture, the guidance, and the DESIGN.md handoff.
 
 ## Same agent, three inputs
 
