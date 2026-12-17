@@ -26,6 +26,46 @@ OpenYourDesign은 Apple silicon 맥을 위한 로컬 디자인 저장소입니�
   <img src="docs/screenshots/11-current-library.png" width="880" alt="위쪽에 Gallery, Favorites, Settings가 있고, 예시 참고 이미지 여섯 장이 가운데 놓인 OpenYourDesign">
 </p>
 
+## 같은 에이전트, 세 가지 입력
+
+코딩 에이전트 하나가 같은 새 페이지를 세 번 만들었습니다. 주제는 가상의 항구 작업실 North Glass입니다. 참고는 이 저장소에 이미 있는 캡처 페이지입니다. 에이전트가 쓴 뒤 페이지를 고치지 않았습니다. 2026년 12월 17일의 한 차례 실행입니다.
+
+<p align="center">
+  <img src="docs/proof/reference-top.png" width="880" alt="캡처한 참고 페이지의 윗부분">
+</p>
+
+### 텍스트 프롬프트
+
+작업실 설명만 전달했습니다. 참고 자료는 없습니다.
+
+<p align="center">
+  <img src="docs/proof/text.png" width="880" alt="텍스트 프롬프트로 만든 North Glass 페이지">
+</p>
+
+페이지는 완성되어 있습니다. 다만 다른 디자인입니다. 저장해 둔 페이지의 글자, 색, 배치는 들어 있지 않습니다.
+
+### 스크린샷
+
+설명과 캡처 이미지를 함께 전달했습니다.
+
+<p align="center">
+  <img src="docs/proof/screenshot-full.png" width="880" alt="참고 스크린샷으로 만든 North Glass 페이지">
+</p>
+
+옅은 바탕, 가운데 큰 제목, 파란 버튼은 참고 페이지에서 왔습니다. 같은 문장이 아래쪽 칸마다 반복됩니다.
+
+### DESIGN.md
+
+설명과 내보낸 DESIGN.md만 전달했습니다. 이미지는 주지 않았습니다.
+
+<p align="center">
+  <img src="docs/proof/design-md-full.png" width="880" alt="내보낸 DESIGN.md로 만든 North Glass 페이지">
+</p>
+
+저장해 둔 체계가 남아 있습니다. 옅은 바탕, 가운데 디스플레이 글자, 작은 유틸리티 컨트롤, 밝은 칸 하나와 어두운 칸 하나입니다. 작업실 안내는 한 페이지로 끝납니다.
+
+텍스트는 에이전트가 새로 만든 디자인입니다. 스크린샷은 참고 페이지를 따라 그린 결과입니다. DESIGN.md는 저장한 체계를 새 주제에 적용한 결과입니다. 파일은 [docs/proof](docs/proof)에 있습니다.
+
 ## 설치
 
 Apple silicon 맥입니다. 실행할 맥에서 직접 빌드합니다. 첫 빌드는 몇 분 걸립니다.

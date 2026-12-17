@@ -1,0 +1,830 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>North Glass</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    background: #fff;
+    color: #1d1d1f;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
+  a { color: inherit; text-decoration: none; }
+  a:focus-visible {
+    outline: 2px solid #0071e3;
+    outline-offset: 3px;
+  }
+
+  .nav {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    height: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(255, 255, 255, 0.86);
+    backdrop-filter: saturate(180%) blur(20px);
+    -webkit-backdrop-filter: saturate(180%) blur(20px);
+    border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+  }
+  .nav-brand {
+    position: absolute;
+    left: 22px;
+    top: 50%;
+    transform: translateY(-50%);
+    display: flex;
+  }
+  .nav-mark { width: 14px; height: 16px; display: block; }
+  .nav-links {
+    display: flex;
+    align-items: center;
+    gap: 28px;
+  }
+  .nav-links a {
+    font-size: 12px;
+    line-height: 1;
+    letter-spacing: -0.01em;
+    color: rgba(0, 0, 0, 0.8);
+    font-weight: 400;
+    padding: 14px 0;
+  }
+  .nav-links a:hover { color: #000; }
+
+  .hero {
+    min-height: 500px;
+    background: #e5f6e0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 56px 24px 64px;
+  }
+  .emblem { width: 74px; height: auto; display: block; margin-bottom: 18px; }
+  .hero h1 {
+    margin: 0;
+    font-size: 56px;
+    line-height: 1.07;
+    font-weight: 600;
+    letter-spacing: -0.025em;
+  }
+  .hero .sub {
+    margin: 8px 0 0;
+    font-size: 21px;
+    line-height: 1.19;
+    letter-spacing: 0.011em;
+    font-weight: 400;
+  }
+
+  .btns {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 14px;
+    margin-top: 16px;
+    flex-wrap: wrap;
+  }
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 980px;
+    border: 1px solid transparent;
+    font-size: 17px;
+    line-height: 1.18;
+    letter-spacing: -0.022em;
+    font-weight: 400;
+    padding: 8px 15px;
+    min-width: 28px;
+  }
+  .btn-fill { background: #0071e3; color: #fff; border-color: #0071e3; }
+  .btn-fill:hover { background: #0077ed; border-color: #0077ed; }
+  .btn-line { background: transparent; color: #0071e3; border-color: #0071e3; }
+  .btn-line:hover { background: #0071e3; color: #fff; }
+  .btn-light { background: #fff; color: #1d1d1f; border-color: #fff; }
+  .btn-light:hover { background: #f5f5f7; }
+  .btn-ghost { background: transparent; color: #fff; border-color: rgba(255, 255, 255, 0.92); }
+  .btn-ghost:hover { background: #fff; color: #1d1d1f; }
+
+  .band {
+    background: #fff;
+    text-align: center;
+    padding: 54px 20px 12px;
+  }
+  .band + .band { padding-top: 28px; }
+  .band h2 {
+    margin: 0 auto;
+    max-width: 920px;
+    font-size: 48px;
+    line-height: 1.08;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+  }
+  .band .sub {
+    margin: 6px auto 0;
+    max-width: 680px;
+    font-size: 21px;
+    line-height: 1.19;
+    letter-spacing: 0.011em;
+    font-weight: 400;
+  }
+  .band .btns { margin-top: 18px; }
+  .band .stage {
+    margin-top: 6px;
+    display: flex;
+    justify-content: center;
+    align-items: flex-end;
+  }
+  .sash { width: 318px; height: auto; display: block; }
+  .lancet { width: 292px; height: auto; display: block; }
+  .sash, .lancet, .trio svg { filter: drop-shadow(0 14px 16px rgba(0, 0, 0, 0.08)); }
+
+  .grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    padding: 12px 12px 0;
+    background: #fff;
+  }
+  .grid + .grid { padding-top: 12px; }
+  .tile {
+    min-height: 600px;
+    background: #f5f5f7;
+    text-align: center;
+    padding: 48px 28px 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    overflow: hidden;
+  }
+  .tile h2 {
+    margin: 0 auto;
+    max-width: 500px;
+    font-size: 32px;
+    line-height: 1.125;
+    font-weight: 600;
+    letter-spacing: -0.016em;
+  }
+  .tile .sub {
+    margin: 6px auto 0;
+    max-width: 420px;
+    font-size: 14px;
+    line-height: 1.43;
+    letter-spacing: -0.016em;
+    font-weight: 400;
+    color: #1d1d1f;
+  }
+  .tile .btn { font-size: 14px; padding: 7px 14px; }
+  .tile .stage {
+    margin-top: auto;
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    align-items: flex-end;
+    padding-bottom: 28px;
+  }
+  .story {
+    margin: 14px auto 0;
+    max-width: 460px;
+    font-size: 17px;
+    line-height: 1.47;
+    letter-spacing: -0.022em;
+    font-weight: 400;
+    color: #1d1d1f;
+    text-wrap: balance;
+  }
+  .tile-dark { background: #000; color: #fff; }
+  .tile-dark h2 { color: #fff; }
+  .tile-dark .sub { color: #a1a1a6; }
+  .tile-dark .btn-line { color: #2997ff; border-color: #2997ff; }
+  .tile-dark .btn-line:hover { background: #2997ff; color: #fff; }
+  .tile-dark .stage { padding-bottom: 56px; }
+
+  .trio { display: flex; gap: 16px; align-items: flex-end; justify-content: center; }
+  .trio svg { width: 104px; height: auto; display: block; filter: drop-shadow(0 12px 16px rgba(0, 0, 0, 0.07)); }
+
+  .sheets {
+    position: relative;
+    width: 300px;
+    height: 250px;
+    margin-bottom: 18px;
+  }
+  .sheets span {
+    position: absolute;
+    width: 168px;
+    height: 214px;
+    border-radius: 3px;
+    border: 1px solid rgba(170, 190, 200, 0.95);
+    background: linear-gradient(155deg, rgba(255, 255, 255, 0.98) 0%, rgba(214, 230, 236, 0.62) 100%);
+    box-shadow: 0 12px 26px rgba(0, 0, 0, 0.07);
+  }
+  .sheets span::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(115deg, rgba(255, 255, 255, 0.75), transparent 46%);
+  }
+  .sheets span:nth-child(1) { left: 18px; top: 24px; transform: rotate(-8deg); }
+  .sheets span:nth-child(2) {
+    left: 78px;
+    top: 8px;
+    transform: rotate(-1deg);
+    background: linear-gradient(160deg, rgba(255, 255, 255, 0.92), rgba(198, 224, 214, 0.55));
+  }
+  .sheets span:nth-child(3) { left: 128px; top: 30px; transform: rotate(7deg); }
+
+  .roses { display: flex; gap: 28px; align-items: center; justify-content: center; }
+  .medallion { width: 180px; height: 180px; display: block; }
+
+  .tile-bloom {
+    background-color: #f5f5f7;
+    background-image:
+      radial-gradient(150px 150px at 24% 76%, #f6b7c9 0 68%, transparent 70%),
+      radial-gradient(170px 170px at 72% 70%, #f0c48a 0 68%, transparent 70%),
+      radial-gradient(150px 150px at 48% 90%, #9dc8f6 0 68%, transparent 70%),
+      radial-gradient(110px 110px at 80% 52%, #d4c2f6 0 68%, transparent 70%),
+      radial-gradient(100px 100px at 28% 54%, #b7e0c8 0 68%, transparent 70%);
+  }
+  .tile-bloom .sash { width: 230px; }
+
+  .glass-card {
+    width: 248px;
+    height: 156px;
+    margin: 24px 0 78px;
+    border-radius: 18px;
+    transform: rotate(-8deg);
+    position: relative;
+  background: linear-gradient(148deg, #ffffff 8%, #f7fbfc 46%, #d5e4ee 100%);
+  box-shadow:
+    inset 0 1px 0 #fff,
+    0 0 0 1px rgba(160, 184, 196, 0.7),
+    0 18px 34px rgba(0, 0, 0, 0.12);
+  }
+  .glass-card::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: linear-gradient(115deg, rgba(255, 255, 255, 0.8), transparent 42%);
+  }
+
+  .show {
+    background: #fff;
+    padding: 64px 0 12px;
+    overflow: hidden;
+  }
+  .show h2 {
+    margin: 0 0 20px;
+    text-align: center;
+    font-size: 48px;
+    line-height: 1.08;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+  }
+  .reel {
+    display: flex;
+    gap: 12px;
+    width: calc(100% + 260px);
+    margin-left: -130px;
+  }
+  .poster {
+    position: relative;
+    flex: 1;
+    min-width: 0;
+    height: 500px;
+    overflow: hidden;
+    color: #fff;
+  }
+  .poster-bg { position: absolute; pointer-events: none; }
+  .poster-copy {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 1;
+    padding: 72px 16px 22px;
+    text-align: center;
+    background: linear-gradient(transparent, rgba(0, 0, 0, 0.42));
+  }
+  .poster h3 {
+    margin: 0 auto;
+    max-width: 240px;
+    font-size: 28px;
+    line-height: 1.05;
+    font-weight: 700;
+    letter-spacing: -0.03em;
+  }
+  .poster p {
+    margin: 8px auto 0;
+    max-width: 220px;
+    font-size: 12px;
+    line-height: 1.33;
+    letter-spacing: -0.01em;
+    color: rgba(255, 255, 255, 0.88);
+  }
+  .poster .btns { margin-top: 14px; gap: 8px; }
+  .poster .btn { font-size: 14px; padding: 6px 12px; }
+
+  .p1 { background: #6e1c28; }
+  .p1 .poster-bg {
+    width: 250px;
+    height: 250px;
+    border-radius: 50%;
+    left: 16px;
+    top: -30px;
+    background: conic-gradient(from 16deg, #f2d48a, #f4efe4, #c4473a, #1f4e86, #2f6a4c, #f2d48a);
+    box-shadow: inset 0 0 0 8px rgba(255, 255, 255, 0.18), 0 0 0 3px rgba(20, 10, 10, 0.4);
+  }
+  .p2 { background: #101c2e; }
+  .p2 .poster-bg {
+    width: 196px;
+    height: 268px;
+    left: 50%;
+    top: 26px;
+    transform: translateX(-50%);
+    border-radius: 100px 100px 4px 4px;
+    background:
+      linear-gradient(#1a1612, #1a1612) center / 3px 100% no-repeat,
+      linear-gradient(#1a1612, #1a1612) center / 100% 3px no-repeat,
+      linear-gradient(#d5ebf6, #f6f1e6);
+    box-shadow: 0 0 0 8px rgba(255, 255, 255, 0.16);
+  }
+  .p3 { background: #f04b16; }
+  .p3 .poster-bg {
+    width: 320px;
+    height: 320px;
+    border-radius: 50%;
+    right: -90px;
+    top: -70px;
+    background: conic-gradient(from 40deg, rgba(255, 255, 255, 0.2), rgba(0, 0, 0, 0.14), rgba(255, 255, 255, 0.16), rgba(0, 0, 0, 0.08), rgba(255, 255, 255, 0.2));
+  }
+  .p3 h3 {
+    max-width: none;
+    font-size: 58px;
+    line-height: 0.9;
+    letter-spacing: -0.045em;
+  }
+  .p4 { background: #d6e15a; color: #1d1d1f; }
+  .p4 .poster-bg {
+    left: 0;
+    right: 0;
+    top: 0;
+    height: 72%;
+    background-color: #d4e06a;
+    background-image:
+      repeating-linear-gradient(to right, transparent 0 52px, rgba(36, 42, 18, 0.45) 52px 56px),
+      repeating-linear-gradient(to bottom, transparent 0 64px, rgba(36, 42, 18, 0.45) 64px 68px);
+    -webkit-mask-image: linear-gradient(#000 58%, transparent 100%);
+    mask-image: linear-gradient(#000 58%, transparent 100%);
+  }
+  .p4 .poster-copy { background: linear-gradient(transparent, rgba(255, 255, 255, 0.2)); }
+  .p4 p { color: rgba(29, 29, 31, 0.78); }
+  .p4 .btn-light { background: #0071e3; color: #fff; border-color: #0071e3; }
+  .p4 .btn-ghost { color: #1d1d1f; border-color: rgba(29, 29, 31, 0.7); }
+  .p4 .btn-ghost:hover { background: #1d1d1f; color: #fff; }
+  .p5 { background: #2c1450; }
+  .p5 .poster-bg {
+    width: 280px;
+    height: 280px;
+    border-radius: 50%;
+    right: -70px;
+    bottom: 80px;
+    background: conic-gradient(#9ec9d6, #1c4e86, #c9852a, #2f6a4c, #f3efe4, #9ec9d6);
+    box-shadow: inset 0 0 0 10px rgba(255, 255, 255, 0.12);
+  }
+
+  footer {
+    margin-top: 12px;
+    background: #f5f5f7;
+    border-top: 1px solid #d2d2d7;
+    color: #6e6e73;
+    font-size: 12px;
+    line-height: 1.33337;
+    letter-spacing: -0.01em;
+    font-weight: 400;
+    text-align: left;
+    padding: 28px 22px 36px;
+  }
+</style>
+</head>
+<body>
+  <header class="nav">
+    <a class="nav-brand" href="#top" aria-label="North Glass">
+      <svg class="nav-mark" viewBox="0 0 16 18" aria-hidden="true">
+        <path d="M1.2 17 V7.2 Q1.2 1.2 8 1.2 Q14.8 1.2 14.8 7.2 V17 Z" fill="#1c4e86"/>
+        <path d="M8 1.8 V16.6 M1.8 9.4 H14.2" stroke="#f4efe6" stroke-width="1.15"/>
+      </svg>
+    </a>
+    <nav class="nav-links">
+      <a href="#top">North Glass</a>
+      <a href="#sash">A repaired sash, ready Thursday</a>
+      <a href="#pane">Leaded pane, six weeks</a>
+      <a href="#visit">Harbor road</a>
+      <a href="#visit">By appointment</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero" id="top">
+      <svg class="emblem" viewBox="0 0 84 104" aria-hidden="true">
+        <defs>
+          <clipPath id="mark">
+            <path d="M12 100 V46 Q12 10 42 8 Q72 10 72 46 V100 Z"/>
+          </clipPath>
+        </defs>
+        <g clip-path="url(#mark)">
+          <rect width="84" height="104" fill="#241f1b"/>
+          <rect x="14" y="22" width="13" height="14" fill="#16324f"/>
+          <rect x="29" y="22" width="13" height="14" fill="#1c4e86"/>
+          <rect x="44" y="22" width="13" height="14" fill="#c9852a"/>
+          <rect x="59" y="22" width="13" height="14" fill="#2f6a4c"/>
+          <rect x="14" y="38" width="13" height="14" fill="#3d7ea6"/>
+          <rect x="29" y="38" width="13" height="14" fill="#f3efe4"/>
+          <rect x="44" y="38" width="13" height="14" fill="#d46a5c"/>
+          <rect x="59" y="38" width="13" height="14" fill="#1c4e86"/>
+          <rect x="14" y="54" width="13" height="14" fill="#2f6a4c"/>
+          <rect x="29" y="54" width="13" height="14" fill="#c9852a"/>
+          <rect x="44" y="54" width="13" height="14" fill="#9ec9d6"/>
+          <rect x="59" y="54" width="13" height="14" fill="#f3efe4"/>
+          <rect x="14" y="70" width="13" height="14" fill="#1c4e86"/>
+          <rect x="29" y="70" width="13" height="14" fill="#3d7ea6"/>
+          <rect x="44" y="70" width="13" height="14" fill="#2f6a4c"/>
+          <rect x="59" y="70" width="13" height="14" fill="#c9852a"/>
+          <rect x="14" y="86" width="13" height="14" fill="#16324f"/>
+          <rect x="29" y="86" width="13" height="14" fill="#f3efe4"/>
+          <rect x="44" y="86" width="13" height="14" fill="#1c4e86"/>
+          <rect x="59" y="86" width="13" height="14" fill="#3d7ea6"/>
+        </g>
+      </svg>
+      <h1>North Glass</h1>
+      <p class="sub">Glass cut, leaded, and set for harbor houses.</p>
+      <div class="btns">
+        <a class="btn btn-fill" href="#visit">By appointment</a>
+      </div>
+    </section>
+
+    <section class="band" id="sash">
+      <h2>A repaired sash, ready Thursday</h2>
+      <p class="sub">Glass cut, leaded, and set for harbor houses.</p>
+      <div class="btns">
+        <a class="btn btn-fill" href="#visit">By appointment</a>
+        <a class="btn btn-line" href="#visit">Harbor road</a>
+      </div>
+      <div class="stage">
+        <svg class="sash" viewBox="0 0 400 500" aria-hidden="true">
+          <defs>
+            <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#b7d9ef"/>
+              <stop offset="42%" stop-color="#d9ebf5"/>
+              <stop offset="47%" stop-color="#f7f3ea"/>
+              <stop offset="100%" stop-color="#c9dbe3"/>
+            </linearGradient>
+            <linearGradient id="skyLower" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#c5e0f2"/>
+              <stop offset="40%" stop-color="#e7f2f8"/>
+              <stop offset="49%" stop-color="#f6f1e6"/>
+              <stop offset="100%" stop-color="#d5e4ea"/>
+            </linearGradient>
+          </defs>
+          <rect x="40" y="18" width="320" height="448" rx="2" fill="#f7f7f8" stroke="#e0e0e4" stroke-width="2"/>
+          <rect x="62" y="42" width="276" height="186" fill="url(#sky)"/>
+          <rect x="62" y="250" width="276" height="186" fill="url(#skyLower)"/>
+          <g fill="none" stroke="#fbfbfd" stroke-width="6">
+            <path d="M154 42 V228 M246 42 V228 M62 135 H338"/>
+            <path d="M154 250 V436 M246 250 V436 M62 343 H338"/>
+          </g>
+          <rect x="54" y="36" width="292" height="12" fill="#f7f7f8"/>
+          <rect x="54" y="226" width="292" height="22" rx="1" fill="#f4f4f6" stroke="#e3e3e7"/>
+          <rect x="54" y="428" width="292" height="14" fill="#efeff2"/>
+          <rect x="74" y="54" width="62" height="96" fill="#fff" opacity="0.28"/>
+          <rect x="22" y="466" width="356" height="16" rx="1" fill="#e6e6ea" stroke="#d6d6db"/>
+        </svg>
+      </div>
+    </section>
+
+    <section class="band" id="pane">
+      <h2>Leaded pane, six weeks</h2>
+      <p class="sub">Glass cut, leaded, and set for harbor houses.</p>
+      <div class="btns">
+        <a class="btn btn-fill" href="#visit">By appointment</a>
+        <a class="btn btn-line" href="#visit">Harbor road</a>
+      </div>
+      <div class="stage">
+        <svg class="lancet" viewBox="0 0 420 560" aria-hidden="true">
+          <defs>
+            <clipPath id="archClip">
+              <path d="M54 518 L54 120 Q54 40 210 36 Q366 40 366 120 L366 518 Z"/>
+            </clipPath>
+            <linearGradient id="sheen" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#fff" stop-opacity="0.45"/>
+              <stop offset="42%" stop-color="#fff" stop-opacity="0"/>
+            </linearGradient>
+          </defs>
+          <path d="M40 532 L40 112 Q40 18 210 14 Q380 18 380 112 L380 532 Z" fill="#2a261f"/>
+          <g clip-path="url(#archClip)">
+            <rect width="420" height="560" fill="#2a261f"/>
+            <rect x="54" y="78" width="48" height="50" fill="#16324f"/>
+            <rect x="107" y="78" width="48" height="50" fill="#1c4e86"/>
+            <rect x="160" y="78" width="48" height="50" fill="#3d7ea6"/>
+            <rect x="213" y="78" width="48" height="50" fill="#9ec9d6"/>
+            <rect x="266" y="78" width="48" height="50" fill="#3d7ea6"/>
+            <rect x="319" y="78" width="48" height="50" fill="#1c4e86"/>
+            <rect x="54" y="133" width="48" height="50" fill="#1c4e86"/>
+            <rect x="107" y="133" width="48" height="50" fill="#3d7ea6"/>
+            <rect x="160" y="133" width="48" height="50" fill="#f3efe4"/>
+            <rect x="213" y="133" width="48" height="50" fill="#c9852a"/>
+            <rect x="266" y="133" width="48" height="50" fill="#f3efe4"/>
+            <rect x="319" y="133" width="48" height="50" fill="#3d7ea6"/>
+            <rect x="54" y="188" width="48" height="50" fill="#16324f"/>
+            <rect x="107" y="188" width="48" height="50" fill="#9ec9d6"/>
+            <rect x="160" y="188" width="48" height="50" fill="#e7d7b0"/>
+            <rect x="213" y="188" width="48" height="50" fill="#2f6a4c"/>
+            <rect x="266" y="188" width="48" height="50" fill="#e7d7b0"/>
+            <rect x="319" y="188" width="48" height="50" fill="#1c4e86"/>
+            <rect x="54" y="243" width="48" height="50" fill="#1c4e86"/>
+            <rect x="107" y="243" width="48" height="50" fill="#3d7ea6"/>
+            <rect x="160" y="243" width="48" height="50" fill="#f3efe4"/>
+            <rect x="213" y="243" width="48" height="50" fill="#f3efe4"/>
+            <rect x="266" y="243" width="48" height="50" fill="#d46a5c"/>
+            <rect x="319" y="243" width="48" height="50" fill="#3d7ea6"/>
+            <rect x="54" y="298" width="48" height="50" fill="#16324f"/>
+            <rect x="107" y="298" width="48" height="50" fill="#1c4e86"/>
+            <rect x="160" y="298" width="48" height="50" fill="#c9852a"/>
+            <rect x="213" y="298" width="48" height="50" fill="#2f6a4c"/>
+            <rect x="266" y="298" width="48" height="50" fill="#c9852a"/>
+            <rect x="319" y="298" width="48" height="50" fill="#16324f"/>
+            <rect x="54" y="353" width="48" height="50" fill="#1c4e86"/>
+            <rect x="107" y="353" width="48" height="50" fill="#9ec9d6"/>
+            <rect x="160" y="353" width="48" height="50" fill="#f3efe4"/>
+            <rect x="213" y="353" width="48" height="50" fill="#9ec9d6"/>
+            <rect x="266" y="353" width="48" height="50" fill="#f3efe4"/>
+            <rect x="319" y="353" width="48" height="50" fill="#1c4e86"/>
+            <rect x="54" y="408" width="48" height="50" fill="#16324f"/>
+            <rect x="107" y="408" width="48" height="50" fill="#3d7ea6"/>
+            <rect x="160" y="408" width="48" height="50" fill="#e7d7b0"/>
+            <rect x="213" y="408" width="48" height="50" fill="#2f6a4c"/>
+            <rect x="266" y="408" width="48" height="50" fill="#3d7ea6"/>
+            <rect x="319" y="408" width="48" height="50" fill="#1c4e86"/>
+            <rect x="54" y="463" width="48" height="50" fill="#1c4e86"/>
+            <rect x="107" y="463" width="48" height="50" fill="#16324f"/>
+            <rect x="160" y="463" width="48" height="50" fill="#3d7ea6"/>
+            <rect x="213" y="463" width="48" height="50" fill="#9ec9d6"/>
+            <rect x="266" y="463" width="48" height="50" fill="#1c4e86"/>
+            <rect x="319" y="463" width="48" height="50" fill="#16324f"/>
+            <rect x="40" y="30" width="150" height="480" fill="url(#sheen)"/>
+          </g>
+          <rect x="28" y="524" width="364" height="18" rx="2" fill="#3a342c"/>
+        </svg>
+      </div>
+    </section>
+
+    <section class="grid">
+      <article class="tile">
+        <h2>A repaired sash, ready Thursday</h2>
+        <p class="sub">Glass cut, leaded, and set for harbor houses.</p>
+        <div class="btns">
+          <a class="btn btn-fill" href="#visit">By appointment</a>
+          <a class="btn btn-line" href="#visit">Harbor road</a>
+        </div>
+        <div class="stage">
+          <svg class="sash" viewBox="0 0 400 500" aria-hidden="true">
+            <rect x="40" y="18" width="320" height="448" rx="2" fill="#f7f7f8" stroke="#e0e0e4" stroke-width="2"/>
+            <rect x="62" y="42" width="276" height="186" fill="#d5ebf4"/>
+            <rect x="62" y="250" width="276" height="186" fill="#e7f3e4"/>
+            <g fill="none" stroke="#fbfbfd" stroke-width="6">
+              <path d="M154 42 V228 M246 42 V228 M62 135 H338"/>
+              <path d="M154 250 V436 M246 250 V436 M62 343 H338"/>
+            </g>
+            <rect x="54" y="36" width="292" height="12" fill="#f7f7f8"/>
+            <rect x="54" y="226" width="292" height="22" rx="1" fill="#f4f4f6" stroke="#e3e3e7"/>
+            <rect x="54" y="428" width="292" height="14" fill="#efeff2"/>
+            <rect x="22" y="466" width="356" height="16" rx="1" fill="#e6e6ea"/>
+          </svg>
+        </div>
+      </article>
+      <article class="tile tile-dark">
+        <h2>Leaded pane, six weeks</h2>
+        <p class="sub">Glass cut, leaded, and set for harbor houses.</p>
+        <div class="btns">
+          <a class="btn btn-fill" href="#visit">By appointment</a>
+          <a class="btn btn-line" href="#visit">Harbor road</a>
+        </div>
+        <div class="stage">
+          <div class="roses" aria-hidden="true">
+            <svg class="medallion" viewBox="0 0 200 200">
+              <defs>
+                <clipPath id="roundA"><circle cx="100" cy="100" r="82"/></clipPath>
+              </defs>
+              <circle cx="100" cy="100" r="98" fill="#c4b39a"/>
+              <circle cx="100" cy="100" r="91" fill="#141210"/>
+              <g clip-path="url(#roundA)">
+                <rect width="200" height="200" fill="#141210"/>
+                <rect x="23" y="23" width="34" height="34" fill="#1c4e86"/>
+                <rect x="63" y="23" width="34" height="34" fill="#7eafc6"/>
+                <rect x="103" y="23" width="34" height="34" fill="#f3efe4"/>
+                <rect x="143" y="23" width="34" height="34" fill="#1c4e86"/>
+                <rect x="23" y="63" width="34" height="34" fill="#16324f"/>
+                <rect x="63" y="63" width="34" height="34" fill="#3d7ea6"/>
+                <rect x="103" y="63" width="34" height="34" fill="#c9852a"/>
+                <rect x="143" y="63" width="34" height="34" fill="#3d7ea6"/>
+                <rect x="23" y="103" width="34" height="34" fill="#1c4e86"/>
+                <rect x="63" y="103" width="34" height="34" fill="#2f6a4c"/>
+                <rect x="103" y="103" width="34" height="34" fill="#f3efe4"/>
+                <rect x="143" y="103" width="34" height="34" fill="#9ec9d6"/>
+                <rect x="23" y="143" width="34" height="34" fill="#16324f"/>
+                <rect x="63" y="143" width="34" height="34" fill="#3d7ea6"/>
+                <rect x="103" y="143" width="34" height="34" fill="#1c4e86"/>
+                <rect x="143" y="143" width="34" height="34" fill="#2f6a4c"/>
+              </g>
+              <circle cx="100" cy="100" r="82" fill="none" stroke="#141210" stroke-width="5"/>
+              <circle cx="100" cy="100" r="30" fill="#e7f2f7" stroke="#141210" stroke-width="5"/>
+              <circle cx="86" cy="90" r="8" fill="#fff" opacity="0.55"/>
+            </svg>
+            <svg class="medallion" viewBox="0 0 200 200">
+              <defs>
+                <clipPath id="roundB"><circle cx="100" cy="100" r="82"/></clipPath>
+              </defs>
+              <circle cx="100" cy="100" r="98" fill="#c4b39a"/>
+              <circle cx="100" cy="100" r="91" fill="#141210"/>
+              <g clip-path="url(#roundB)">
+                <rect width="200" height="200" fill="#141210"/>
+                <rect x="23" y="23" width="34" height="34" fill="#8f3038"/>
+                <rect x="63" y="23" width="34" height="34" fill="#e2b04a"/>
+                <rect x="103" y="23" width="34" height="34" fill="#f3efe4"/>
+                <rect x="143" y="23" width="34" height="34" fill="#1f6b48"/>
+                <rect x="23" y="63" width="34" height="34" fill="#e2b04a"/>
+                <rect x="63" y="63" width="34" height="34" fill="#f4efe4"/>
+                <rect x="103" y="63" width="34" height="34" fill="#b83228"/>
+                <rect x="143" y="63" width="34" height="34" fill="#e2b04a"/>
+                <rect x="23" y="103" width="34" height="34" fill="#1b4f8a"/>
+                <rect x="63" y="103" width="34" height="34" fill="#1f6b48"/>
+                <rect x="103" y="103" width="34" height="34" fill="#e2b04a"/>
+                <rect x="143" y="103" width="34" height="34" fill="#f3efe4"/>
+                <rect x="23" y="143" width="34" height="34" fill="#8f3038"/>
+                <rect x="63" y="143" width="34" height="34" fill="#1b4f8a"/>
+                <rect x="103" y="143" width="34" height="34" fill="#2f6a4c"/>
+                <rect x="143" y="143" width="34" height="34" fill="#c9852a"/>
+              </g>
+              <circle cx="100" cy="100" r="82" fill="none" stroke="#141210" stroke-width="5"/>
+              <circle cx="100" cy="100" r="30" fill="#f6f1e6" stroke="#141210" stroke-width="5"/>
+              <circle cx="86" cy="90" r="8" fill="#fff" opacity="0.5"/>
+            </svg>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <section class="grid">
+      <article class="tile">
+        <h2>Glass cut, leaded, and set for harbor houses.</h2>
+        <p class="story">North Glass keeps a small bench above the harbor, where old sashes come in cracked and leave square again. We cut clear sheets, bind them with lead, and set each light so salt wind and winter rain stay outside.</p>
+        <div class="btns">
+          <a class="btn btn-fill" href="#visit">By appointment</a>
+          <a class="btn btn-line" href="#visit">Harbor road</a>
+        </div>
+        <div class="stage">
+          <div class="trio" aria-hidden="true">
+            <svg viewBox="0 0 120 168">
+              <rect x="14" y="8" width="92" height="142" rx="2" fill="#f7f7f8" stroke="#e0e0e4"/>
+              <rect x="26" y="20" width="68" height="52" fill="#b7d9ef"/>
+              <rect x="26" y="80" width="68" height="52" fill="#d5e7f2"/>
+              <path d="M60 20 V72 M26 46 H94 M60 80 V132 M26 106 H94" fill="none" stroke="#fbfbfd" stroke-width="3"/>
+              <rect x="8" y="150" width="104" height="8" fill="#e6e6ea"/>
+            </svg>
+            <svg viewBox="0 0 120 168">
+              <rect x="14" y="8" width="92" height="142" rx="2" fill="#f7f7f8" stroke="#e0e0e4"/>
+              <rect x="26" y="20" width="68" height="52" fill="#cfe3d4"/>
+              <rect x="26" y="80" width="68" height="52" fill="#e5f0e4"/>
+              <path d="M60 20 V72 M26 46 H94 M60 80 V132 M26 106 H94" fill="none" stroke="#fbfbfd" stroke-width="3"/>
+              <rect x="8" y="150" width="104" height="8" fill="#e6e6ea"/>
+            </svg>
+            <svg viewBox="0 0 120 168">
+              <rect x="14" y="8" width="92" height="142" rx="2" fill="#f7f7f8" stroke="#e0e0e4"/>
+              <rect x="26" y="20" width="68" height="52" fill="#f0e4c4"/>
+              <rect x="26" y="80" width="68" height="52" fill="#f6efe0"/>
+              <path d="M60 20 V72 M26 46 H94 M60 80 V132 M26 106 H94" fill="none" stroke="#fbfbfd" stroke-width="3"/>
+              <rect x="8" y="150" width="104" height="8" fill="#e6e6ea"/>
+            </svg>
+          </div>
+        </div>
+      </article>
+      <article class="tile">
+        <h2>North Glass</h2>
+        <p class="sub">Glass cut, leaded, and set for harbor houses.</p>
+        <div class="btns">
+          <a class="btn btn-fill" href="#visit">By appointment</a>
+          <a class="btn btn-line" href="#visit">Harbor road</a>
+        </div>
+        <div class="stage">
+          <div class="sheets" aria-hidden="true"><span></span><span></span><span></span></div>
+        </div>
+      </article>
+    </section>
+
+    <section class="grid">
+      <article class="tile tile-bloom">
+        <h2>A repaired sash, ready Thursday</h2>
+        <p class="sub">Glass cut, leaded, and set for harbor houses.</p>
+        <div class="btns">
+          <a class="btn btn-fill" href="#visit">By appointment</a>
+          <a class="btn btn-line" href="#visit">Harbor road</a>
+        </div>
+        <div class="stage">
+          <svg class="sash" viewBox="0 0 400 500" aria-hidden="true">
+            <rect x="40" y="18" width="320" height="448" rx="2" fill="#fbfbfd" stroke="#ececef" stroke-width="2"/>
+            <rect x="62" y="42" width="276" height="186" fill="#f4f7f8"/>
+            <rect x="62" y="250" width="276" height="186" fill="#eef3f5"/>
+            <g fill="none" stroke="#fff" stroke-width="6">
+              <path d="M154 42 V228 M246 42 V228 M62 135 H338"/>
+              <path d="M154 250 V436 M246 250 V436 M62 343 H338"/>
+            </g>
+            <rect x="54" y="226" width="292" height="22" fill="#f7f7f8"/>
+            <rect x="74" y="54" width="70" height="110" fill="#fff" opacity="0.55"/>
+            <rect x="22" y="466" width="356" height="16" fill="#f0f0f2"/>
+          </svg>
+        </div>
+      </article>
+      <article class="tile">
+        <h2>Leaded pane, six weeks</h2>
+        <p class="sub">Glass cut, leaded, and set for harbor houses.</p>
+        <div class="btns">
+          <a class="btn btn-fill" href="#visit">By appointment</a>
+          <a class="btn btn-line" href="#visit">Harbor road</a>
+        </div>
+        <div class="stage">
+          <div class="glass-card" aria-hidden="true"></div>
+        </div>
+      </article>
+    </section>
+
+    <section class="show">
+      <h2>North Glass</h2>
+      <div class="reel">
+        <article class="poster p1">
+          <div class="poster-bg"></div>
+          <div class="poster-copy">
+            <h3>A repaired sash, ready Thursday</h3>
+            <p>Glass cut, leaded, and set for harbor houses.</p>
+            <div class="btns">
+              <a class="btn btn-light" href="#visit">By appointment</a>
+              <a class="btn btn-ghost" href="#visit">Harbor road</a>
+            </div>
+          </div>
+        </article>
+        <article class="poster p2">
+          <div class="poster-bg"></div>
+          <div class="poster-copy">
+            <h3>Leaded pane, six weeks</h3>
+            <p>North Glass</p>
+            <div class="btns">
+              <a class="btn btn-light" href="#visit">By appointment</a>
+              <a class="btn btn-ghost" href="#visit">Harbor road</a>
+            </div>
+          </div>
+        </article>
+        <article class="poster p3">
+          <div class="poster-bg"></div>
+          <div class="poster-copy">
+            <h3>North Glass</h3>
+            <p>Glass cut, leaded, and set for harbor houses.</p>
+            <div class="btns">
+              <a class="btn btn-light" href="#visit">By appointment</a>
+              <a class="btn btn-ghost" href="#visit">Harbor road</a>
+            </div>
+          </div>
+        </article>
+        <article class="poster p4">
+          <div class="poster-bg"></div>
+          <div class="poster-copy">
+            <h3>Harbor road</h3>
+            <p>By appointment</p>
+            <div class="btns">
+              <a class="btn btn-light" href="#visit">By appointment</a>
+              <a class="btn btn-ghost" href="#visit">Harbor road</a>
+            </div>
+          </div>
+        </article>
+        <article class="poster p5">
+          <div class="poster-bg"></div>
+          <div class="poster-copy">
+            <h3>By appointment</h3>
+            <p>North Glass</p>
+            <div class="btns">
+              <a class="btn btn-light" href="#visit">By appointment</a>
+              <a class="btn btn-ghost" href="#visit">Harbor road</a>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+  </main>
+  <footer id="visit">North Glass · Harbor road · By appointment</footer>
+</body>
+</html>

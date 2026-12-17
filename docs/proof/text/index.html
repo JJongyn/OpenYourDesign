@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>North Glass</title>
+  <style>
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      min-height: 100%;
+    }
+
+    body {
+      min-height: 100vh;
+      color: #1c2420;
+      font-family: "Gill Sans", "Gill Sans MT", "Avenir Next", "Segoe UI", sans-serif;
+      background:
+        radial-gradient(880px 520px at 8% 88%, rgba(168, 188, 182, 0.38), transparent 68%),
+        radial-gradient(720px 460px at 96% 0%, rgba(226, 206, 170, 0.5), transparent 62%),
+        #e6e1d5;
+    }
+
+    .page {
+      width: min(1200px, 100%);
+      min-height: 100vh;
+      margin: 0 auto;
+      padding: 52px 76px;
+      display: grid;
+      grid-template-columns: 300px minmax(0, 1fr);
+      column-gap: 92px;
+      align-items: center;
+    }
+
+    .case {
+      width: 300px;
+      filter: drop-shadow(0 22px 28px rgba(52, 54, 46, 0.14));
+    }
+
+    .window {
+      background: #f6f3ec;
+      border: 15px solid #f7f4ee;
+      outline: 1px solid #cfc6b6;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85);
+      padding: 9px;
+      display: grid;
+      grid-template-rows: 1fr 18px 1fr;
+      height: 548px;
+    }
+
+    .sash {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      grid-template-rows: 1fr 1fr 1fr;
+      gap: 8px;
+      padding: 8px;
+      background: #2b322f;
+    }
+
+    .sash span {
+      background-image: linear-gradient(158deg, rgba(255, 255, 255, 0.62), rgba(255, 255, 255, 0) 48%);
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.28);
+    }
+
+    .upper span:nth-child(1) { background-color: #dbeee7; }
+    .upper span:nth-child(2) { background-color: #c5ddd5; }
+    .upper span:nth-child(3) { background-color: #e8f2ec; }
+    .upper span:nth-child(4) { background-color: #efdfc2; }
+    .upper span:nth-child(5) { background-color: #c9e1da; }
+    .upper span:nth-child(6) { background-color: #deefe8; }
+
+    .lower span:nth-child(1) { background-color: #b7d4cd; }
+    .lower span:nth-child(2) { background-color: #e7f3ee; }
+    .lower span:nth-child(3) { background-color: #d0e4dc; }
+    .lower span:nth-child(4) { background-color: #c2d8d2; }
+    .lower span:nth-child(5) { background-color: #e3eeea; }
+    .lower span:nth-child(6) { background-color: #f3f0e6; }
+
+    .meeting {
+      background:
+        linear-gradient(#fbf9f4, #fbf9f4) center / calc(100% - 16px) 8px no-repeat,
+        #2b322f;
+    }
+
+    .sill {
+      height: 16px;
+      margin: 0 -4px;
+      background: linear-gradient(#eadfcb, #c2b198);
+      border-radius: 0 0 3px 3px;
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.45),
+        0 8px 14px rgba(52, 54, 46, 0.08);
+    }
+
+    .copy {
+      min-height: 562px;
+      display: flex;
+      flex-direction: column;
+      padding: 6px 0 2px;
+    }
+
+    h1 {
+      margin: 0;
+      font-family: "Iowan Old Style", Palatino, "Palatino Linotype", Georgia, serif;
+      font-weight: 500;
+      font-size: 76px;
+      line-height: 0.92;
+      letter-spacing: -0.03em;
+      color: #17211e;
+    }
+
+    .line {
+      margin: 22px 0 0;
+      max-width: 36em;
+      font-size: 23px;
+      line-height: 1.35;
+      letter-spacing: 0.01em;
+      color: #24312c;
+    }
+
+    .note {
+      margin: 28px 0 0;
+      max-width: 38em;
+      font-size: 17px;
+      line-height: 1.6;
+      color: #3e4944;
+    }
+
+    .work {
+      list-style: none;
+      margin: 36px 0 0;
+      padding: 0;
+      max-width: 26em;
+      border-top: 1px solid #c9c1b2;
+    }
+
+    .work li {
+      margin: 0;
+      padding: 16px 0;
+      border-bottom: 1px solid #c9c1b2;
+      font-family: "Iowan Old Style", Palatino, "Palatino Linotype", Georgia, serif;
+      font-size: 24px;
+      line-height: 1.25;
+      letter-spacing: -0.015em;
+      color: #1a2420;
+    }
+
+    footer {
+      margin-top: auto;
+      padding-top: 28px;
+      font-size: 14px;
+      letter-spacing: 0.045em;
+      color: #5e675f;
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <div class="case" aria-hidden="true">
+      <div class="window">
+        <div class="sash upper">
+          <span></span><span></span><span></span>
+          <span></span><span></span><span></span>
+        </div>
+        <div class="meeting"></div>
+        <div class="sash lower">
+          <span></span><span></span><span></span>
+          <span></span><span></span><span></span>
+        </div>
+      </div>
+      <div class="sill"></div>
+    </div>
+    <div class="copy">
+      <div>
+        <h1>North Glass</h1>
+        <p class="line">Glass cut, leaded, and set for harbor houses.</p>
+        <p class="note">We keep a quiet bench above the harbor. Old window sashes arrive cracked and leave true again. Each sheet is cut by hand, bound in lead, and set so winter light and salt wind pass cleanly through the house.</p>
+        <ul class="work">
+          <li>A repaired sash, ready Thursday</li>
+          <li>Leaded pane, six weeks</li>
+        </ul>
+      </div>
+      <footer>North Glass · Harbor road · By appointment</footer>
+    </div>
+  </main>
+</body>
+</html>

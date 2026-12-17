@@ -26,6 +26,46 @@ OpenYourDesign is a local design library for Apple silicon Macs. You save refere
   <img src="docs/screenshots/11-current-library.png" width="880" alt="OpenYourDesign with Gallery, Favorites, and Settings across the top, and six sample references in the middle">
 </p>
 
+## Same agent, three inputs
+
+One coding agent built the same new page three times. The subject was North Glass, a fictional harbor workshop. The reference was a captured storefront already in this repo. The pages were not edited after the agent wrote them. This is one run, on 17 December 2026.
+
+<p align="center">
+  <img src="docs/proof/reference-top.png" width="880" alt="Top of the captured reference page">
+</p>
+
+### Text prompt
+
+The agent received the workshop brief and no reference.
+
+<p align="center">
+  <img src="docs/proof/text.png" width="880" alt="North Glass page made from a text prompt">
+</p>
+
+The page is finished, and it is a different design. The saved page's type, color, and layout are not in it.
+
+### Screenshot
+
+The agent received the brief and the captured image.
+
+<p align="center">
+  <img src="docs/proof/screenshot-full.png" width="880" alt="North Glass page made from the reference screenshot">
+</p>
+
+The pale field, centered headlines, and blue pills come from the reference. The same lines repeat down a long stack of extra tiles.
+
+### DESIGN.md
+
+The agent received the brief and the exported DESIGN.md. It did not receive the image.
+
+<p align="center">
+  <img src="docs/proof/design-md-full.png" width="880" alt="North Glass page made from the exported DESIGN.md">
+</p>
+
+The saved system is there: a pale field, centered display type, a small utility control, and one light tile beside one dark tile. The workshop stays one page.
+
+The text page shows what the agent invents. The screenshot page shows what it copies. The DESIGN.md page shows the saved system applied to a new subject. Open the files in [docs/proof](docs/proof).
+
 ## Install
 
 Apple silicon Mac. Build it on the machine that will run it. The first build takes a few minutes.
