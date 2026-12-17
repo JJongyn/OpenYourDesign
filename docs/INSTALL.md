@@ -4,10 +4,14 @@ The desktop app, the capture extension, and the Codex registration are separate.
 
 ## Desktop
 
-1. Unzip `OpenYourDesign-0.6.0-macos-arm64.zip`.
-2. Open `OpenYourDesign.app`. The first launch is a local ad-hoc build, so macOS may ask you to confirm it.
+Apple silicon only. The zip on the release is not notarized.
+
+1. Download [OpenYourDesign-0.6.0-macos-arm64.zip](https://github.com/JJongyn/OpenYourDesign/releases/download/v0.6.0/OpenYourDesign-0.6.0-macos-arm64.zip) and unzip it.
+2. Right-click `OpenYourDesign.app`, choose Open, then Open again. The first launch is the one macOS asks you to confirm.
 3. The app contains `oyd`, `oyd-mcp`, and `oyd-host` beside its own executable, plus the extension and schemas under `Contents/Resources/resources/`.
 4. Your library stays in `~/Library/Application Support/app.openyourdesign.library/` unless you launch with an absolute `OYD_LIBRARY`.
+
+To build that app yourself: `./scripts/mac.sh` opens a development window. `npm run tauri -- build` writes `OpenYourDesign.app`.
 
 ## Browser capture
 

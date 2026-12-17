@@ -16,11 +16,27 @@
   Keep it on your Mac, and hand the agent a DESIGN.md.
 </p>
 
-## Open it on your Mac
+<p align="center">
+  <a href="https://openyourdesign.vercel.app">See it</a>
+  &nbsp;·&nbsp;
+  <a href="https://github.com/JJongyn/OpenYourDesign/releases/latest">Download for Mac</a>
+</p>
 
-There is no installer yet. On an Apple silicon Mac, one command opens the window.
+OpenYourDesign is a local design library for Apple silicon Macs. You save references, write the guidance, and hand an agent a `DESIGN.md`. The pictures and the notes stay on your Mac. Nothing here trains a taste model.
 
-If this folder is already on your Mac, run the last line.
+<p align="center">
+  <img src="docs/screenshots/11-current-library.png" width="880" alt="OpenYourDesign with Gallery, Favorites, and Settings across the top, and six sample references in the middle">
+</p>
+
+## Install
+
+Apple silicon Mac. The download is not notarized, so the first open needs one extra click.
+
+1. Download [OpenYourDesign-0.6.0-macos-arm64.zip](https://github.com/JJongyn/OpenYourDesign/releases/download/v0.6.0/OpenYourDesign-0.6.0-macos-arm64.zip).
+2. Unzip it and move `OpenYourDesign.app` to Applications if you want.
+3. Right-click the app, choose **Open**, then **Open** again. Once is enough.
+
+From source, if you would rather build it:
 
 ```sh
 git clone https://github.com/JJongyn/OpenYourDesign.git
@@ -28,39 +44,26 @@ cd OpenYourDesign
 ./scripts/mac.sh
 ```
 
-The first launch compiles the app, so give it a few minutes. When the window appears, you are ready. If Node.js, Rust, or the Apple command line tools are missing, the script tells you what to install.
+The script checks for Node.js, Rust, and the Apple command line tools, then opens the window. The first build takes a few minutes.
 
-Once the window is open:
+## Use it
 
-1. Press **Load demo collection**. Six sample references appear. The same button is on the empty screen and in Settings.
-2. Press **Capture** to add your own image, or paste a web page address.
-3. Click a card, write the guidance, and press **Download**. That saves `DESIGN.md`. **Copy prompt** puts the same guidance on the clipboard for your agent.
+The top bar is **Gallery**, **Favorites**, and **Settings**. Search is **⌘K**. Capture is **⌘N**.
 
-You can connect an AI account later. Saving and downloading work without one.
+1. Press **Load demo collection** on the empty screen, or in Settings. Six sample references appear.
+2. Press **Capture** to add your own image, or paste a web page address. You can also drop an image on the window.
+3. Click a card. Press **Write design guidance** and describe what an agent should follow. Measured colors stay observations.
+4. Press **Download**. That saves `DESIGN.md`. **Copy prompt** puts the same guidance on the clipboard.
 
-## See it in the browser
+An AI account is optional. Saving, writing, and downloading work without one. To connect Codex or Claude later, open **Settings**, then **Connections**. A collection stays private until you turn sharing on. The steps are in [Connect](docs/CONNECT.md).
 
-The site is a short tour of the idea, with a window you can click. The library itself stays in the Mac app.
+## Where it lives
 
-```sh
-cd web
-npm install
-npm run dev
-```
+The library is on this Mac:
 
-Open [http://127.0.0.1:4173](http://127.0.0.1:4173). The `web` folder can be deployed on Vercel.
+`~/Library/Application Support/app.openyourdesign.library/`
 
-<p align="center">
-  <img src="docs/screenshots/11-current-library.png" width="880" alt="OpenYourDesign with Gallery, Favorites, and Settings across the top, and six sample references in the middle">
-</p>
-
-The top bar is **Gallery**, **Favorites**, and **Settings**. Search is **⌘K**. Capture is **⌘N**. The references stay on this Mac.
-
-## Next
-
-To connect an agent, open Connections from Settings. A collection stays private until you turn sharing on. The steps are in [Connect](docs/CONNECT.md).
-
-The library lives at `~/Library/Application Support/app.openyourdesign.library/`. Settings shows the path.
+Settings shows that path, and **Create backup** writes a local copy. Favorites keeps the references you star. Trash holds the ones you remove, until you restore them.
 
 | | |
 | --- | --- |
@@ -68,6 +71,8 @@ The library lives at `~/Library/Application Support/app.openyourdesign.library/`
 | [Capture](docs/CAPTURE.md) | How a web page is captured |
 | [Formats](docs/FORMAT.md) | DESIGN.md, tokens, and a Design Pack |
 | [Privacy](docs/SECURITY.md) | What stays on this Mac, and what an approved analysis can send |
+
+A clickable tour of the idea, not the library itself, is at [openyourdesign.vercel.app](https://openyourdesign.vercel.app).
 
 ## Development
 
@@ -89,7 +94,7 @@ python3 scripts/verify-local.py
 node scripts/verify-ui.mjs
 ```
 
-`./scripts/mac.sh` and `npm run tauri -- dev` both open the development window.
+`./scripts/mac.sh` and `npm run tauri -- dev` both open the development window. `npm run tauri -- build` writes `OpenYourDesign.app`.
 
 </details>
 
