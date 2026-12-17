@@ -25,10 +25,10 @@
 OpenYourDesign은 Apple silicon 맥을 위한 로컬 디자인 저장소입니다. 참고 이미지를 저장하고, 안내를 적고, 에이전트에게 `DESIGN.md`를 건넵니다. 사진과 글은 이 맥에 남습니다. 취향 모델을 학습시키지 않습니다.
 
 <p align="center">
-  <a href="docs/demo/start-to-agent.mp4"><img src="docs/demo/02-gallery.png" width="880" alt="빈 라이브러리에서 에이전트 연결까지 30초. 데모를 재생합니다."></a>
+  <a href="docs/demo/start-to-agent.mp4"><img src="docs/demo/site-stage.png" width="880" alt="웹 데모에서 커서가 라이브러리를 눌러 가는 장면. 재생합니다."></a>
 </p>
 
-빈 라이브러리에서 에이전트 연결까지 30초입니다. [데모를 재생](docs/demo/start-to-agent.mp4)하세요.
+사이트 가운데에서 커서가 캡처, 안내 작성, DESIGN.md 전달까지 눌러 가는 장면입니다. [데모를 재생](docs/demo/start-to-agent.mp4)하세요.
 
 ## 같은 에이전트, 세 가지 입력
 

@@ -16,4 +16,6 @@
 /videos/demo/node_modules/
 /videos/demo/.hyperframes/
 /videos/demo/.thumbnails/
+/videos/demo/.transcode-cache/
+/videos/demo/renders/
 .vercel

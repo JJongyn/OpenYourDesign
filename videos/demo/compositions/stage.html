@@ -1,0 +1,22 @@
+<template>
+  <style>
+    #root { background: #f5f5f7; }
+    #stage-film { width: 1920px; height: 1080px; object-fit: cover; }
+  </style>
+  <div id="root" data-composition-id="stage">
+    <video
+      id="stage-film"
+      class="clip"
+      src="assets/stage.mp4"
+      data-start="0"
+      data-duration="19"
+      data-track-index="0"
+      muted
+      playsinline
+    ></video>
+  </div>
+  <script>
+    window.__timelines = window.__timelines || {};
+    window.__timelines["stage"] = gsap.timeline({ paused: true });
+  </script>
+</template>
