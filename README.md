@@ -35,16 +35,20 @@ The demo from the site, with the cursor clicking through capture, the guidance, 
 One coding agent built the same new page three times. The subject was North Glass, a fictional harbor workshop. The reference was a captured storefront already in this repo. The pages were not edited after the agent wrote them. This is one run, on 17 December 2026.
 
 <p align="center">
-  <img src="docs/proof/reference-top.png" width="880" alt="Top of the captured reference page">
+  <img src="docs/proof/reference-top.png" width="420" alt="Top of the captured reference page">
 </p>
+
+<p align="center">
+  <a href="docs/proof/text.png"><img src="docs/proof/text.png" width="260" align="top" alt="North Glass page made from a text prompt"></a>
+  <a href="docs/proof/screenshot-full.png"><img src="docs/proof/screenshot-top.png" width="260" align="top" alt="Top of the North Glass page made from the reference screenshot"></a>
+  <a href="docs/proof/design-md-full.png"><img src="docs/proof/design-md-top.png" width="260" align="top" alt="North Glass page made from the exported DESIGN.md"></a>
+</p>
+
+Text prompt, the reference screenshot, and DESIGN.md. Open a picture for the full page.
 
 ### Text prompt
 
 The agent received the workshop brief and no reference.
-
-<p align="center">
-  <img src="docs/proof/text.png" width="880" alt="North Glass page made from a text prompt">
-</p>
 
 The page is finished, and it is a different design. The saved page's type, color, and layout are not in it.
 
@@ -52,19 +56,11 @@ The page is finished, and it is a different design. The saved page's type, color
 
 The agent received the brief and the captured image.
 
-<p align="center">
-  <img src="docs/proof/screenshot-full.png" width="880" alt="North Glass page made from the reference screenshot">
-</p>
-
 The pale field, centered headlines, and blue pills come from the reference. The same lines repeat down a long stack of extra tiles.
 
 ### DESIGN.md
 
 The agent received the brief and the exported DESIGN.md. It did not receive the image.
-
-<p align="center">
-  <img src="docs/proof/design-md-full.png" width="880" alt="North Glass page made from the exported DESIGN.md">
-</p>
 
 The saved system is there: a pale field, centered display type, a small utility control, and one light tile beside one dark tile. The workshop stays one page.
 

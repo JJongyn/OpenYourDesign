@@ -35,16 +35,20 @@ OpenYourDesign은 Apple silicon 맥을 위한 로컬 디자인 저장소입니�
 코딩 에이전트 하나가 같은 새 페이지를 세 번 만들었습니다. 주제는 가상의 항구 작업실 North Glass입니다. 참고는 이 저장소에 이미 있는 캡처 페이지입니다. 에이전트가 쓴 뒤 페이지를 고치지 않았습니다. 2026년 12월 17일의 한 차례 실행입니다.
 
 <p align="center">
-  <img src="docs/proof/reference-top.png" width="880" alt="캡처한 참고 페이지의 윗부분">
+  <img src="docs/proof/reference-top.png" width="420" alt="캡처한 참고 페이지의 윗부분">
 </p>
+
+<p align="center">
+  <a href="docs/proof/text.png"><img src="docs/proof/text.png" width="260" align="top" alt="텍스트 프롬프트로 만든 North Glass 페이지"></a>
+  <a href="docs/proof/screenshot-full.png"><img src="docs/proof/screenshot-top.png" width="260" align="top" alt="참고 스크린샷으로 만든 North Glass 페이지의 윗부분"></a>
+  <a href="docs/proof/design-md-full.png"><img src="docs/proof/design-md-top.png" width="260" align="top" alt="내보낸 DESIGN.md로 만든 North Glass 페이지"></a>
+</p>
+
+텍스트 프롬프트, 참고 스크린샷, DESIGN.md 순서입니다. 그림을 누르면 전체 페이지가 열립니다.
 
 ### 텍스트 프롬프트
 
 작업실 설명만 전달했습니다. 참고 자료는 없습니다.
-
-<p align="center">
-  <img src="docs/proof/text.png" width="880" alt="텍스트 프롬프트로 만든 North Glass 페이지">
-</p>
 
 페이지는 완성되어 있습니다. 다만 다른 디자인입니다. 저장해 둔 페이지의 글자, 색, 배치는 들어 있지 않습니다.
 
@@ -52,19 +56,11 @@ OpenYourDesign은 Apple silicon 맥을 위한 로컬 디자인 저장소입니�
 
 설명과 캡처 이미지를 함께 전달했습니다.
 
-<p align="center">
-  <img src="docs/proof/screenshot-full.png" width="880" alt="참고 스크린샷으로 만든 North Glass 페이지">
-</p>
-
 옅은 바탕, 가운데 큰 제목, 파란 버튼은 참고 페이지에서 왔습니다. 같은 문장이 아래쪽 칸마다 반복됩니다.
 
 ### DESIGN.md
 
 설명과 내보낸 DESIGN.md만 전달했습니다. 이미지는 주지 않았습니다.
-
-<p align="center">
-  <img src="docs/proof/design-md-full.png" width="880" alt="내보낸 DESIGN.md로 만든 North Glass 페이지">
-</p>
 
 저장해 둔 체계가 남아 있습니다. 옅은 바탕, 가운데 디스플레이 글자, 작은 유틸리티 컨트롤, 밝은 칸 하나와 어두운 칸 하나입니다. 작업실 안내는 한 페이지로 끝납니다.
 
