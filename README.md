@@ -33,8 +33,14 @@ OpenYourDesign is a local design library for Apple silicon Macs. You save refere
 Apple silicon Mac. The download is not notarized, so the first open needs one extra click.
 
 1. Download [OpenYourDesign-0.6.0-macos-arm64.zip](https://github.com/JJongyn/OpenYourDesign/releases/download/v0.6.0/OpenYourDesign-0.6.0-macos-arm64.zip).
-2. Unzip it and move `OpenYourDesign.app` to Applications if you want.
-3. Right-click the app, choose **Open**, then **Open** again. Once is enough.
+2. Unzip it and move `OpenYourDesign.app` to Applications.
+3. If macOS says the app is damaged, the file is fine. In Terminal, run:
+
+```sh
+xattr -dr com.apple.quarantine /Applications/OpenYourDesign.app
+```
+
+Then open the app. Once is enough.
 
 From source, if you would rather build it:
 

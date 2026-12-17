@@ -33,8 +33,14 @@ OpenYourDesign은 Apple silicon 맥을 위한 로컬 디자인 저장소입니�
 Apple silicon 맥입니다. 이 파일은 Apple 공증을 받지 않았으므로, 처음 한 번은 이렇게 엽니다.
 
 1. [OpenYourDesign-0.6.0-macos-arm64.zip](https://github.com/JJongyn/OpenYourDesign/releases/download/v0.6.0/OpenYourDesign-0.6.0-macos-arm64.zip)을 받습니다.
-2. 압축을 풀고, 원하면 `OpenYourDesign.app`을 응용 프로그램 폴더로 옮깁니다.
-3. 앱을 오른쪽 클릭하고 **열기**를 고른 뒤, 다시 **열기**를 누릅니다. 한 번이면 됩니다.
+2. 압축을 풀고 `OpenYourDesign.app`을 응용 프로그램 폴더로 옮깁니다.
+3. “손상되었기 때문에 열 수 없습니다”라고 나오면 파일이 깨진 것이 아닙니다. 터미널에서 한 번 실행하세요.
+
+```sh
+xattr -dr com.apple.quarantine /Applications/OpenYourDesign.app
+```
+
+그다음 앱을 엽니다. 한 번이면 됩니다.
 
 직접 빌드하려면:
 
