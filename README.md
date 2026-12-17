@@ -18,8 +18,6 @@
 
 <p align="center">
   <a href="https://openyourdesign.vercel.app">See it</a>
-  &nbsp;·&nbsp;
-  <a href="https://github.com/JJongyn/OpenYourDesign/releases/latest">Download for Mac</a>
 </p>
 
 OpenYourDesign is a local design library for Apple silicon Macs. You save references, write the guidance, and hand an agent a `DESIGN.md`. The pictures and the notes stay on your Mac. Nothing here trains a taste model.
@@ -30,19 +28,7 @@ OpenYourDesign is a local design library for Apple silicon Macs. You save refere
 
 ## Install
 
-Apple silicon Mac. The download is not notarized, so the first open needs one extra click.
-
-1. Download [OpenYourDesign-0.6.0-macos-arm64.zip](https://github.com/JJongyn/OpenYourDesign/releases/download/v0.6.0/OpenYourDesign-0.6.0-macos-arm64.zip).
-2. Unzip it and move `OpenYourDesign.app` to Applications.
-3. If macOS says the app is damaged, the file is fine. In Terminal, run:
-
-```sh
-xattr -dr com.apple.quarantine /Applications/OpenYourDesign.app
-```
-
-Then open the app. Once is enough.
-
-From source, if you would rather build it:
+Apple silicon Mac. Build it on the machine that will run it. The first build takes a few minutes.
 
 ```sh
 git clone https://github.com/JJongyn/OpenYourDesign.git
@@ -50,7 +36,7 @@ cd OpenYourDesign
 ./scripts/mac.sh
 ```
 
-The script checks for Node.js, Rust, and the Apple command line tools, then opens the window. The first build takes a few minutes.
+The script checks for Node.js, Rust, and the Apple command line tools, then opens the window.
 
 ## Use it
 

@@ -4,18 +4,17 @@ The desktop app, the capture extension, and the Codex registration are separate.
 
 ## Desktop
 
-Apple silicon only. The zip on the release is not notarized.
-
-1. Download [OpenYourDesign-0.6.0-macos-arm64.zip](https://github.com/JJongyn/OpenYourDesign/releases/download/v0.6.0/OpenYourDesign-0.6.0-macos-arm64.zip), unzip it, and move `OpenYourDesign.app` to Applications.
-2. If macOS says the app is damaged, clear the download mark. The file itself is intact.
+Apple silicon only. Build the app on the Mac that will run it.
 
 ```sh
-xattr -dr com.apple.quarantine /Applications/OpenYourDesign.app
+git clone https://github.com/JJongyn/OpenYourDesign.git
+cd OpenYourDesign
+./scripts/mac.sh
 ```
-3. The app contains `oyd`, `oyd-mcp`, and `oyd-host` beside its own executable, plus the extension and schemas under `Contents/Resources/resources/`.
-4. Your library stays in `~/Library/Application Support/app.openyourdesign.library/` unless you launch with an absolute `OYD_LIBRARY`.
 
-To build that app yourself: `./scripts/mac.sh` opens a development window. `npm run tauri -- build` writes `OpenYourDesign.app`.
+`./scripts/mac.sh` opens a development window. `npm run tauri -- build` writes `OpenYourDesign.app`.
+
+The built app contains `oyd`, `oyd-mcp`, and `oyd-host` beside its own executable, plus the extension and schemas under `Contents/Resources/resources/`. Your library stays in `~/Library/Application Support/app.openyourdesign.library/` unless you launch with an absolute `OYD_LIBRARY`.
 
 ## Browser capture
 

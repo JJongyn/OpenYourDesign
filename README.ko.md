@@ -18,8 +18,6 @@
 
 <p align="center">
   <a href="https://openyourdesign.vercel.app">미리 보기</a>
-  &nbsp;·&nbsp;
-  <a href="https://github.com/JJongyn/OpenYourDesign/releases/latest">맥용 다운로드</a>
 </p>
 
 OpenYourDesign은 Apple silicon 맥을 위한 로컬 디자인 저장소입니다. 참고 이미지를 저장하고, 안내를 적고, 에이전트에게 `DESIGN.md`를 건넵니다. 사진과 글은 이 맥에 남습니다. 취향 모델을 학습시키지 않습니다.
@@ -30,19 +28,7 @@ OpenYourDesign은 Apple silicon 맥을 위한 로컬 디자인 저장소입니�
 
 ## 설치
 
-Apple silicon 맥입니다. 이 파일은 Apple 공증을 받지 않았으므로, 처음 한 번은 이렇게 엽니다.
-
-1. [OpenYourDesign-0.6.0-macos-arm64.zip](https://github.com/JJongyn/OpenYourDesign/releases/download/v0.6.0/OpenYourDesign-0.6.0-macos-arm64.zip)을 받습니다.
-2. 압축을 풀고 `OpenYourDesign.app`을 응용 프로그램 폴더로 옮깁니다.
-3. “손상되었기 때문에 열 수 없습니다”라고 나오면 파일이 깨진 것이 아닙니다. 터미널에서 한 번 실행하세요.
-
-```sh
-xattr -dr com.apple.quarantine /Applications/OpenYourDesign.app
-```
-
-그다음 앱을 엽니다. 한 번이면 됩니다.
-
-직접 빌드하려면:
+Apple silicon 맥입니다. 실행할 맥에서 직접 빌드합니다. 첫 빌드는 몇 분 걸립니다.
 
 ```sh
 git clone https://github.com/JJongyn/OpenYourDesign.git
@@ -50,7 +36,7 @@ cd OpenYourDesign
 ./scripts/mac.sh
 ```
 
-스크립트는 Node.js, Rust, Apple 명령줄 도구를 확인한 뒤 창을 엽니다. 안내는 영어입니다. 첫 빌드는 몇 분 걸립니다.
+스크립트는 Node.js, Rust, Apple 명령줄 도구를 확인한 뒤 창을 엽니다. 안내는 영어입니다.
 
 ## 사용
 

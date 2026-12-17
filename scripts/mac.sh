@@ -21,6 +21,6 @@ if [ ! -d node_modules ]; then
   echo "Downloading dependencies. This happens once."
   npm ci
 fi
-echo "Building OpenYourDesign from source. A downloadable app is on the GitHub release."
+echo "Building OpenYourDesign from source."
 echo "Opening the window. The first build can take a few minutes."
 exec npm run tauri -- dev
