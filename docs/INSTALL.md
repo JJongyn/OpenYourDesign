@@ -4,15 +4,17 @@ The desktop app is the product. Codex registration is separate and optional. The
 
 ## Desktop
 
-Apple silicon only. Build the app on the Mac that will run it.
+Apple silicon only.
+
+The downloadable build is [OpenYourDesign-0.6.0-macos-arm64.zip](https://github.com/JJongyn/OpenYourDesign/releases/download/v0.6.0/OpenYourDesign-0.6.0-macos-arm64.zip). It is ad-hoc signed. It is not notarized, and it has no Developer ID. macOS can refuse the downloaded app until the quarantine mark is removed:
 
 ```sh
-git clone https://github.com/JJongyn/OpenYourDesign.git
-cd OpenYourDesign
-./scripts/mac.sh
+xattr -dr com.apple.quarantine /Applications/OpenYourDesign.app
 ```
 
-`./scripts/mac.sh` opens a development window. `npm run tauri -- build` writes `OpenYourDesign.app`.
+A Developer ID signature and Apple notarization are the later distribution step, when the project uses the Apple Developer Program.
+
+From source, `./scripts/mac.sh` checks for Node.js, Rust, and the Apple command line tools, builds `OpenYourDesign.app`, ad-hoc signs it, and opens `~/Applications/OpenYourDesign.app`. `./scripts/mac.sh dev` opens a development window.
 
 The built app contains `oyd` and `oyd-mcp` beside its own executable, plus the page-capture worker under `Contents/Resources/resources/`. Your library stays in `~/Library/Application Support/app.openyourdesign.library/` unless you launch with an absolute `OYD_LIBRARY`.
 

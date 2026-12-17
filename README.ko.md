@@ -18,6 +18,8 @@
 
 <p align="center">
   <a href="https://openyourdesign.vercel.app">미리 보기</a>
+  &nbsp;·&nbsp;
+  <a href="#설치">설치</a>
 </p>
 
 OpenYourDesign은 Apple silicon 맥을 위한 로컬 디자인 저장소입니다. 참고 이미지를 저장하고, 안내를 적고, 에이전트에게 `DESIGN.md`를 건넵니다. 사진과 글은 이 맥에 남습니다. 취향 모델을 학습시키지 않습니다.
@@ -68,7 +70,23 @@ OpenYourDesign은 Apple silicon 맥을 위한 로컬 디자인 저장소입니�
 
 ## 설치
 
-Apple silicon 맥입니다. 실행할 맥에서 직접 빌드합니다. 첫 빌드는 몇 분 걸립니다.
+Apple silicon 맥입니다.
+
+### 다운로드
+
+릴리스 빌드는 Ad-hoc 서명만 되어 있습니다. Apple 공증을 받지 않았고 Developer ID도 없습니다. Apple이 이 파일을 확인하지 않았습니다. 받은 뒤 macOS가 “손상되었습니다” 또는 “악성 소프트웨어가 있는지 확인할 수 없습니다”라고 말할 수 있습니다. 압축 파일은 깨지지 않았습니다.
+
+1. [OpenYourDesign-0.6.0-macos-arm64.zip](https://github.com/JJongyn/OpenYourDesign/releases/download/v0.6.0/OpenYourDesign-0.6.0-macos-arm64.zip)을 받습니다.
+2. 압축을 풀고 `OpenYourDesign.app`을 응용 프로그램 폴더로 옮깁니다.
+3. 터미널에서 다운로드 표시를 지운 뒤 앱을 엽니다.
+
+```sh
+xattr -dr com.apple.quarantine /Applications/OpenYourDesign.app
+```
+
+Developer ID 서명과 Apple 공증은 프로젝트가 Apple Developer Program을 쓸 수 있게 된 뒤의 단계입니다. 이 릴리스에는 없습니다.
+
+### 소스에서 설치
 
 ```sh
 git clone https://github.com/JJongyn/OpenYourDesign.git
@@ -76,7 +94,7 @@ cd OpenYourDesign
 ./scripts/mac.sh
 ```
 
-스크립트는 Node.js, Rust, Apple 명령줄 도구를 확인한 뒤 창을 엽니다. 안내는 영어입니다.
+스크립트는 Node.js, Rust, Apple 명령줄 도구를 확인한 뒤 앱을 빌드하고 Ad-hoc 서명을 해서 `~/Applications`에서 엽니다. 안내는 영어입니다. 첫 빌드는 몇 분 이상 걸릴 수 있습니다. `./scripts/mac.sh dev`는 개발 창만 엽니다.
 
 ## 사용
 
@@ -126,7 +144,7 @@ python3 scripts/verify-local.py
 node scripts/verify-ui.mjs
 ```
 
-개발 창은 `./scripts/mac.sh` 또는 `npm run tauri -- dev` 입니다. `npm run tauri -- build`는 `OpenYourDesign.app`을 만듭니다.
+개발 창은 `./scripts/mac.sh dev` 또는 `npm run tauri -- dev` 입니다. `./scripts/mac.sh`는 Ad-hoc 서명한 앱을 `~/Applications`에 설치합니다.
 
 </details>
 

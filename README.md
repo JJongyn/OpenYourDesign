@@ -18,6 +18,8 @@
 
 <p align="center">
   <a href="https://openyourdesign.vercel.app">See it</a>
+  &nbsp;·&nbsp;
+  <a href="#install">Install</a>
 </p>
 
 OpenYourDesign is a local design library for Apple silicon Macs. You save references, write the guidance, and hand an agent a `DESIGN.md`. The pictures and the notes stay on your Mac. Nothing here trains a taste model.
@@ -68,7 +70,23 @@ The text page shows what the agent invents. The screenshot page shows what it co
 
 ## Install
 
-Apple silicon Mac. Build it on the machine that will run it. The first build takes a few minutes.
+Apple silicon Mac.
+
+### Download
+
+The release build is ad-hoc signed. It is not notarized, and it has no Developer ID. Apple has not checked it. After download, macOS can say the app is damaged or that it cannot check the app for malicious software. The archive is intact.
+
+1. Download [OpenYourDesign-0.6.0-macos-arm64.zip](https://github.com/JJongyn/OpenYourDesign/releases/download/v0.6.0/OpenYourDesign-0.6.0-macos-arm64.zip).
+2. Unzip it and move `OpenYourDesign.app` to Applications.
+3. In Terminal, clear the download mark, then open the app:
+
+```sh
+xattr -dr com.apple.quarantine /Applications/OpenYourDesign.app
+```
+
+A Developer ID signature and Apple notarization come later, when the project uses the Apple Developer Program. This release does not include them.
+
+### From source
 
 ```sh
 git clone https://github.com/JJongyn/OpenYourDesign.git
@@ -76,7 +94,7 @@ cd OpenYourDesign
 ./scripts/mac.sh
 ```
 
-The script checks for Node.js, Rust, and the Apple command line tools, then opens the window.
+The script checks for Node.js, Rust, and the Apple command line tools, builds the app, ad-hoc signs it, and opens it from `~/Applications`. The first build can take several minutes. `./scripts/mac.sh dev` opens a development window instead.
 
 ## Use it
 
@@ -126,7 +144,7 @@ python3 scripts/verify-local.py
 node scripts/verify-ui.mjs
 ```
 
-`./scripts/mac.sh` and `npm run tauri -- dev` both open the development window. `npm run tauri -- build` writes `OpenYourDesign.app`.
+`./scripts/mac.sh dev` and `npm run tauri -- dev` open the development window. `./scripts/mac.sh` installs an ad-hoc signed app into `~/Applications`.
 
 </details>
 
