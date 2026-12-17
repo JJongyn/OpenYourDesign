@@ -1,0 +1,20 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; background: #1d1d1f; font-family: Inter, sans-serif; }
+    #library-frame { position: absolute; left: 248px; top: 48px; width: 1424px; height: 900px; border-radius: 22px; overflow: hidden; }
+    #library-shot { width: 100%; height: 100%; object-fit: cover; }
+    #library-line { position: absolute; left: 248px; top: 972px; color: #f5f5f7; font-size: 40px; font-weight: 600; letter-spacing: -0.03em; }
+  </style>
+  <div id="root" data-composition-id="library" data-width="1920" data-height="1080">
+    <div id="library-frame" class="clip" data-start="0.15" data-duration="7.2" data-track-index="0" data-hold>
+      <img id="library-shot" src="assets/02-gallery.png" alt="Six sample references in the gallery" />
+    </div>
+    <h1 id="library-line" class="clip" data-start="0.45" data-duration="6.9" data-track-index="1" data-hold>Save the references you choose</h1>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo("#library-shot", { opacity: 0, scale: 1.03 }, { opacity: 1, scale: 1, duration: 0.5, ease: "power3.out" }, 0.2);
+    tl.fromTo("#library-line", { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.35, ease: "power3.out" }, 0.55);
+    window.__timelines["library"] = tl;
+  </script>
+</template>

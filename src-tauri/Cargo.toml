@@ -2,6 +2,7 @@
 name = "openyourdesign"
 version = "0.6.0"
 edition = "2021"
+license.workspace = true
 
 [build-dependencies]
 tauri-build = { version = "2", features = [] }

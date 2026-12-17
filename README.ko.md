@@ -25,8 +25,10 @@
 OpenYourDesign은 Apple silicon 맥을 위한 로컬 디자인 저장소입니다. 참고 이미지를 저장하고, 안내를 적고, 에이전트에게 `DESIGN.md`를 건넵니다. 사진과 글은 이 맥에 남습니다. 취향 모델을 학습시키지 않습니다.
 
 <p align="center">
-  <img src="docs/screenshots/11-current-library.png" width="880" alt="위쪽에 Gallery, Favorites, Settings가 있고, 예시 참고 이미지 여섯 장이 가운데 놓인 OpenYourDesign">
+  <a href="docs/demo/start-to-agent.mp4"><img src="docs/demo/02-gallery.png" width="880" alt="빈 라이브러리에서 에이전트 연결까지 30초. 데모를 재생합니다."></a>
 </p>
+
+빈 라이브러리에서 에이전트 연결까지 30초입니다. [데모를 재생](docs/demo/start-to-agent.mp4)하세요.
 
 ## 같은 에이전트, 세 가지 입력
 
@@ -148,4 +150,4 @@ node scripts/verify-ui.mjs
 
 </details>
 
-OpenYourDesign 0.6.0. 프로젝트 라이선스는 아직 정하지 않았습니다. 의존성 고지는 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)에 있습니다.
+OpenYourDesign 0.6.0의 라이선스는 [MIT](LICENSE-MIT) 또는 [Apache-2.0](LICENSE-APACHE)입니다. 의존성 고지는 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)에 있습니다.

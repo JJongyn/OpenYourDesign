@@ -25,8 +25,10 @@
 OpenYourDesign is a local design library for Apple silicon Macs. You save references, write the guidance, and hand an agent a `DESIGN.md`. The pictures and the notes stay on your Mac. Nothing here trains a taste model.
 
 <p align="center">
-  <img src="docs/screenshots/11-current-library.png" width="880" alt="OpenYourDesign with Gallery, Favorites, and Settings across the top, and six sample references in the middle">
+  <a href="docs/demo/start-to-agent.mp4"><img src="docs/demo/02-gallery.png" width="880" alt="Thirty seconds from an empty library to a connected agent. Play the demo."></a>
 </p>
+
+Thirty seconds, from an empty library to a connected agent: [play the demo](docs/demo/start-to-agent.mp4).
 
 ## Same agent, three inputs
 
@@ -148,4 +150,4 @@ node scripts/verify-ui.mjs
 
 </details>
 
-OpenYourDesign 0.6.0. A project license has not been chosen. Dependency notices are in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+OpenYourDesign 0.6.0 is licensed under [MIT](LICENSE-MIT) OR [Apache-2.0](LICENSE-APACHE). Dependency notices are in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).

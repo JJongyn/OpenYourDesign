@@ -13,4 +13,7 @@
 /docs/logs/
 /src-tauri/binaries/
 /src-tauri/resources/
+/videos/demo/node_modules/
+/videos/demo/.hyperframes/
+/videos/demo/.thumbnails/
 .vercel
