@@ -150,4 +150,4 @@ node scripts/verify-ui.mjs
 
 </details>
 
-OpenYourDesign 0.6.0의 라이선스는 [MIT](LICENSE-MIT) 또는 [Apache-2.0](LICENSE-APACHE)입니다. 의존성 고지는 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)에 있습니다.
+OpenYourDesign 0.6.0의 라이선스는 [MIT](LICENSE)입니다. 의존성 고지는 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)에 있습니다.

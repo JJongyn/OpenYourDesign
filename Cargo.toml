@@ -3,4 +3,4 @@ members = ["src-tauri", "crates/library", "crates/tools"]
 resolver = "2"
 
 [workspace.package]
-license = "MIT OR Apache-2.0"
+license = "MIT"

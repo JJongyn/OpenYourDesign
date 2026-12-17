@@ -150,4 +150,4 @@ node scripts/verify-ui.mjs
 
 </details>
 
-OpenYourDesign 0.6.0 is licensed under [MIT](LICENSE-MIT) OR [Apache-2.0](LICENSE-APACHE). Dependency notices are in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+OpenYourDesign 0.6.0 is licensed under [MIT](LICENSE). Dependency notices are in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
